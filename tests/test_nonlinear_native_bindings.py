@@ -39,7 +39,6 @@ def micmen_arguments():
     ],
 )
 def test_inconsistent_shapes_raise_value_errors(change, message):
-    # These used to panic inside the solver; short groups silently dropped an observation.
     with pytest.raises(ValueError, match=message):
         _rust.nlmm_deviance_with_status(**{**micmen_arguments(), **change})
 

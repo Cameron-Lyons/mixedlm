@@ -822,7 +822,7 @@ fn laplace_correction(
     Some(correction)
 }
 
-#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+#[allow(clippy::too_many_arguments)]
 fn nlmm_deviance_with_status_impl(
     data: &GroupedData,
     model: NlmeModel,
@@ -894,7 +894,6 @@ struct NlmmInputs {
 }
 
 impl NlmmInputs {
-    #[allow(clippy::too_many_arguments)]
     fn new(
         y: numpy::PyArrayLike1<'_, f64>,
         x: numpy::PyArrayLike1<'_, f64>,
@@ -1052,7 +1051,7 @@ mod tests {
     use super::*;
     use faer::Col as DVector;
 
-    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    #[allow(clippy::too_many_arguments)]
     fn nlmm_deviance_impl(
         theta: &[f64],
         y: &[f64],

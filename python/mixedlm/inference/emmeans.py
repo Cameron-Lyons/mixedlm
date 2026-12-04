@@ -790,7 +790,7 @@ def _adjust_pvalues(
         q = np.abs(t_ratio) * np.sqrt(2)
         return stats.studentized_range.sf(q, n_groups, df)
 
-    # The remaining supported method, dunnett, retains its Bonferroni approximation.
+    # The remaining supported method, dunnett, uses a Bonferroni approximation.
     return np.minimum(p * len(p), 1.0)
 
 

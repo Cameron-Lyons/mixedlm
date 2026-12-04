@@ -38,9 +38,6 @@ def _quiet_singular_fits():
         yield
 
 
-# Parsing
-
-
 @pytest.mark.parametrize(
     ("formula", "expected"),
     [
@@ -139,9 +136,6 @@ def test_formula_helpers_preserve_computed_terms():
     assert _droppable_fixed_terms(
         type("Model", (), {"formula": parse_formula("y ~ x + log(x) * z")})()
     ) == ["x", "log(x):z"]
-
-
-# Predictors
 
 
 def test_elementwise_transforms_match_precomputed_columns():
@@ -317,9 +311,6 @@ def test_cross_validation_learns_transforms_from_training_folds():
         assert_allclose(result.predictions[test], expected, rtol=1e-6)
 
 
-# Offsets
-
-
 @pytest.fixture(scope="module")
 def exposure_data():
     rng = np.random.default_rng(4)
@@ -378,9 +369,6 @@ def test_refits_add_formula_offsets_once(exposure_data):
     _assert_same_fit(linear, manual)
 
 
-# Responses
-
-
 def test_cbind_matches_successes_over_trials():
     expected = glmer("incidence / size ~ period + (1 | herd)", CBPP, family=BINOMIAL)
     expression = glmer(
@@ -437,9 +425,6 @@ def test_dot_in_a_new_response_stands_for_the_old_response():
     fit = lmer("Reaction ~ Days + (1 | Subject)", SLEEPSTUDY)
     manual = lmer("log(Reaction) ~ Days + (1 | Subject)", SLEEPSTUDY)
     _assert_same_fit(fit.update("log(.) ~ ."), manual)
-
-
-# Review fixes
 
 
 @pytest.mark.parametrize(

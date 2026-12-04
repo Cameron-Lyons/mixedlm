@@ -17,8 +17,8 @@ from scipy import integrate, optimize
 
 
 def _inverse_gamma_data():
-    # Low precision in the last group previously let a full PIRLS step cross
-    # eta=0 and converge to a clamped mean of 1e10 with deviance over 1700.
+    # Low precision in the last group lets a full PIRLS step cross eta=0,
+    # which could converge to a clamped mean of 1e10 with deviance over 1700.
     rng = np.random.default_rng(241)
     group = np.repeat(np.arange(8), 8)
     x = np.tile(np.linspace(-0.5, 0.5, 8), 8)
@@ -227,7 +227,7 @@ def test_inverse_gamma_quadrature_matches_integration_over_valid_support():
         return np.exp(log_likelihood - 0.5 * spherical**2) / np.sqrt(2 * np.pi)
 
     # eta>0 restricts the integration to spherical>-0.25. With small precision
-    # weights, clamping negative eta previously added substantial invalid mass.
+    # weights, clamping negative eta would add substantial invalid mass.
     integral, error = integrate.quad(integrand, -0.25, np.inf, epsabs=1e-12, epsrel=1e-12)
     assert error < 1e-10
     nodes, weights = hermite_rule(801)
