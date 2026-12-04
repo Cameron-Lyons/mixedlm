@@ -182,7 +182,6 @@ def _assemble_lambda(
     offset = 0
 
     for struct, factor in zip(structures, factors, strict=True):
-        # Transposing before nonzero orders entries by column, then by row.
         columns, rows = np.nonzero(factor.T)
         level_offsets = offset + np.arange(struct.n_levels) * struct.n_terms
         row_blocks.append((level_offsets[:, None] + rows).ravel())
@@ -337,7 +336,6 @@ class _LMMCrossproducts:
     ZtWX: NDArray[np.floating]
     ZtWy: NDArray[np.floating]
     ZtWZ_diagonal: NDArray[np.floating] | None = None
-    # Symbolic analysis of the random-effect precision, shared by every theta.
     precision_pattern: _SparseCholeskyPattern | None = None
 
     @classmethod
@@ -357,7 +355,6 @@ class _LMMCrossproducts:
         precision_pattern = None
         q = matrices.n_random
         if shared_utils._HAS_RUST and q >= shared_utils._SPARSE_PROJECTION_MIN_RANDOM:
-            # Absolute values keep products of the structural pattern from cancelling.
             factor = _lambda_pattern(matrices.random_structures)
             pattern = factor.T @ abs(sparse.csc_matrix(ZtWZ)) @ factor
             precision_pattern = shared_utils._SparseCholeskyPattern(

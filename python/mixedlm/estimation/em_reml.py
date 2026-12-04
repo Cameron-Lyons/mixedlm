@@ -47,9 +47,6 @@ def _ar1_covariance(moment: NDArray[np.floating], floor: float) -> NDArray[np.fl
     interior = float(np.diag(moment)[1:-1].sum())
     distances = np.abs(np.arange(q)[:, None] - np.arange(q))
 
-    # R(rho)^-1 is tridiagonal. Profiling out the common variance gives
-    # q log(trace - 2 adjacent rho + interior rho^2) - log(1 - rho^2).
-    # Every interior stationary point is a real root of this cubic.
     roots = np.roots([(1 - q) * interior, (q - 2) * adjacent, trace + q * interior, -q * adjacent])
     candidates = [0.0, *(float(r.real) for r in roots if r.imag == 0 and abs(r.real) < 1)]
 
@@ -66,7 +63,6 @@ def _ar1_covariance(moment: NDArray[np.floating], floor: float) -> NDArray[np.fl
 
     variance, lower = scales(rho)
     if variance < lower:
-        # On the eigenvalue floor, profile the scale subject to that same bound.
         def objective(r: float) -> float:
             scale = max(scales(r))
             return float(
@@ -92,10 +88,7 @@ def _m_step_covariance(
         return np.diag(np.maximum(np.diag(moment), variance_floor))
     if cov_type == "ar1" and q > 2:
         return _ar1_covariance(moment, variance_floor)
-    # With two terms, AR(1) and compound symmetry have the same covariance.
     if cov_type in ("cs", "ar1"):
-        # The mean direction and its orthogonal contrasts are the two
-        # eigenspaces of a CS matrix. Constrain their variances separately.
         common = float(moment.sum() / q)
         contrast = max((np.trace(moment) - common) / (q - 1), variance_floor)
         common = max(common, variance_floor)
@@ -328,7 +321,6 @@ def em_reml_simple(
     )
     rhs = np.concatenate([Q.T @ weighted_residual, Zw.T @ weighted_residual])
 
-    # Request only the within-level blocks of the joint posterior covariance.
     rows, columns = [], []
     start = p
     for struct in structures:
@@ -349,8 +341,6 @@ def em_reml_simple(
     converged = False
     iteration = 0
     while True:
-        # H = D'D + diag(0, sigma^2 G^-1) for D = [Q sqrt(W)Z]. Its factor gives
-        # the joint mode, posterior covariance sigma^2 H^-1 and REML determinant.
         precision_values, logdet_relative = _relative_precision(structures, covariances, sigma2)
         prior = sparse.csc_matrix((precision_values, (block_rows, block_cols)), shape=gram.shape)
         factor = shared_utils._RandomEffectFactor(gram + prior, pattern=pattern)
@@ -382,8 +372,6 @@ def em_reml_simple(
         prev_loglik = loglik
 
         entries = factor.inverse_entries(block_rows, block_cols)
-        # tr(D'D H^-1) = p + q - tr(diag(0, sigma^2 G^-1) H^-1).
-        # This includes uncertainty in beta and its covariance with u.
         uncertainty = sigma2 * (p + q - precision_values @ entries)
         sigma2_new = max(float((wrss + uncertainty) / n), variance_floor)
         offset = 0

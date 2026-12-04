@@ -192,9 +192,6 @@ def _pirls_mean(family: Family, eta: NDArray[np.floating]) -> NDArray[np.floatin
     if mu.shape != eta.shape or not np.all(np.isfinite(mu)):
         return None
     lower, upper = family._mean_bounds()
-    # Unrestricted links can reach their mathematical endpoints numerically
-    # (for example expit(1000)==1). Stabilize those endpoints; identity-link
-    # predictors and custom mean restrictions still need strict domain checks.
     if lower is not None and (
         np.any(mu < lower) or (family.link.mu_lower_bound != lower and np.any(mu == lower))
     ):
@@ -450,9 +447,6 @@ def _pirls_state(
         delta_beta = np.max(np.abs(beta_new - beta), initial=0.0)
         delta_u = np.max(np.abs(spherical_new - spherical)) if q > 0 else 0.0
 
-        # Keep every accepted step inside the family/link domain and reduce the
-        # penalized response deviance. A clipped invalid predictor must never
-        # become a spurious stationary solution.
         accepted = None
         step = 1.0
         for _halving in range(31):
@@ -816,7 +810,6 @@ def _adaptive_gh_deviance_with_status(
     else:
         log_integral = sum(integrate_group(g) for g in range(n_levels_first))
 
-    # A zero design row has no random contribution, but its response still contributes.
     fixed_rows = row_counts == 0
     fixed_deviance = (
         np.sum(

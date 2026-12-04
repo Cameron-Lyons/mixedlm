@@ -62,7 +62,6 @@ class Binomial(Family):
 
         n = _binomial_trials(y, wt, trials)
         if n is None:
-            # Bernoulli prior weights may be fractional power weights.
             return float(np.sum(wt * (xlogy(y, mu) + xlog1py(1 - y, -mu))))
 
         successes = whole_counts(n * y, "binomial success-count")
@@ -84,7 +83,6 @@ class Binomial(Family):
         weights: NDArray[np.floating] | None = None,
         trials: NDArray[np.floating] | None = None,
     ) -> NDArray[np.floating]:
-        # Prior weights of binary responses are likelihood powers, not trials.
         rng = np.random if rng is None else rng
         mu = self.clamp_mu(mu, eps=1e-6)
         n = 1 if trials is None else np.asarray(trials).astype(np.int64)

@@ -57,7 +57,6 @@ class JointGLMMObjective:
         self.bounds += [(None, None)] * matrices.n_fixed
 
     def __getstate__(self) -> dict[str, Any]:
-        # Rebuild the mode-only native problem in the receiving process.
         state = self.__dict__.copy()
         state.pop("_native_problem", None)
         return state
@@ -99,7 +98,6 @@ class JointGLMMObjective:
         return float(deviance) if converged and np.isfinite(deviance) else np.inf
 
     def parameter_scale(self, theta: NDArray[np.floating]) -> NDArray[np.floating]:
-        # Weighted column RMS makes coefficient steps insensitive to predictor units.
         weights = self.matrices.weights / np.max(self.matrices.weights)
         weights = weights / np.sum(weights)
         maxima = np.max(np.abs(self.matrices.X), axis=0, initial=0.0)

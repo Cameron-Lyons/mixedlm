@@ -343,7 +343,6 @@ def _log_relative_variance(
         InverseGaussian.variance,
         NegativeBinomial.variance,
     ):
-        # Custom variance overrides retain their own mean-variance contract.
         return None
     if np.any(mu <= 0):
         raise ValueError("Log-link fitted means must be positive")
@@ -369,7 +368,6 @@ def _sample_variance(values: NDArray[np.float64]) -> float:
         raise ValueError("Fixed predictions must be finite")
     if len(values) <= 1:
         return 0.0
-    # Center first so a large common baseline does not erase small differences.
     return max(float(np.var(values - values[0], ddof=1)), 0.0)
 
 
