@@ -70,8 +70,8 @@ def _as_pandas_frame(frame: Any) -> pd.DataFrame:
         for name in frame.columns:
             column = frame.get_column(name)
             values = _polars_column_numpy(column)
-            # Python float lists previously promoted Float32 and nullable small
-            # integers to float64. Keep that precision for reference reductions.
+            # Reference reductions need float64, including for Float32 columns
+            # and nullable small integers.
             if values.dtype.kind == "f" and values.dtype.itemsize < 8:
                 values = values.astype(np.float64)
             if "Categorical" in str(column.dtype) or "Enum" in str(column.dtype):

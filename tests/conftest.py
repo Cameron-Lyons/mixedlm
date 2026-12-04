@@ -29,7 +29,7 @@ def pytest_sessionstart(session):
     try:
         native = importlib.import_module("mixedlm._rust")
     except ImportError:
-        # Preserve the existing behavior of tests that can run without Rust.
+        # Without the extension, the tests that do not need it still run.
         return
     try:
         check_native_build(Path(__file__).resolve().parents[1], native)

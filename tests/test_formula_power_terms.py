@@ -121,7 +121,7 @@ def test_drop1_marginality_distinguishes_power_factors() -> None:
     ],
 )
 def test_non_integer_powers_are_computed_predictors(formula, transform) -> None:
-    # Only nonnegative integer powers keep the historical PowerTerm representation.
+    # Only nonnegative integer powers are represented as PowerTerm.
     formula = formula.replace("x", "abs(x)") if "2.5" in formula else formula
     data = pd.DataFrame({"y": [1.0, 2.0, 4.0], "x": [-2.0, 1.0, 3.0]})
     parsed = parse_formula(formula)

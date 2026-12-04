@@ -814,7 +814,7 @@ pub fn pirls_impl(
         } else {
             for i in 0..n {
                 // Share each derivative without allocating full derivative and
-                // variance vectors. Keep the weight arithmetic and floors intact.
+                // variance vectors.
                 let derivative = link.deriv_at(mu[i]);
                 w_vec[i] =
                     (family.weight_from_derivative(mu[i], derivative) * weights[i]).max(1e-10);
@@ -954,7 +954,6 @@ pub fn pirls_impl(
                 let tolerance = 1e-8 * (1.0 + current_deviance.abs()) + rounding;
                 let full_mu = means(&full_eta);
                 let full = (penalized(&full_mu, &spherical_new), full_eta, full_mu);
-                // When no shorter step helps either, keep the full step, as before.
                 let (accepted_beta, accepted_spherical, (deviance, accepted_eta, accepted_mu)) =
                     if !current_deviance.is_finite()
                         || (full.0.is_finite() && full.0 <= current_deviance + tolerance)
@@ -1016,8 +1015,8 @@ pub fn pirls_impl(
     }
 
     let constant_factor = cached_factor.and_then(|(factor, regularized)| {
-        // The likelihood uses the unregularized determinant. A stabilized
-        // working solve must still take the existing determinant fallback.
+        // The likelihood uses the unregularized determinant, so the factor of
+        // a stabilized working solve cannot supply it.
         (constant_weights && !regularized).then_some(factor)
     });
     let random_effects = lambda.apply(&spherical);
@@ -1101,8 +1100,8 @@ pub fn laplace_deviance_impl(
     let mut deviance = if converged {
         result.deviance
     } else {
-        // A failed factorization retains PIRLS's sentinel deviance. Recompute
-        // the likelihood component as before, while preserving the failure flag.
+        // A failed factorization retains PIRLS's sentinel deviance, so
+        // recompute the likelihood component from the final means and modes.
         family.deviance_resids(y, &mu, weights) + spherical.squared_norm_l2()
     };
 

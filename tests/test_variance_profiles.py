@@ -584,7 +584,6 @@ def test_glmm_profiles_with_floored_working_weights_converge():
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
         fit = glmer("y ~ x + (1 | g)", data, family=families.Poisson(), weights="w")
-    # Pre-change full steps and this solve give the same intervals.
     intervals = fit.confint(parm=["(Intercept)", "x"], method="profile")
     assert_allclose(intervals["(Intercept)"], (-4.8626, 3.1329), atol=2e-4)
     assert_allclose(intervals["x"], (-2.7923, 3.0478), atol=2e-4)

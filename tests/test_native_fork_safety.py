@@ -9,8 +9,8 @@ from tests._subprocess import run_isolated
 
 # The correlated-slope LMM factors a dense 300 x 300 Schur complement on faer's
 # global pool, and the nAGQ > 1 GLMM and batched random-effect simulation run on
-# rayon's. A forked child inherits both pools without their threads, so before the native
-# module switched forked children to sequential kernels both refits blocked.
+# rayon's. A forked child inherits both pools without their threads, so both refits
+# block unless the native module runs sequential kernels in forked children.
 FORKED_FITS = textwrap.dedent("""
     import multiprocessing
     import os
