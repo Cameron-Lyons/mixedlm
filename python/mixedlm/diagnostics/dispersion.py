@@ -384,7 +384,6 @@ def check_zero_inflation(
     )
 
 
-# Compact spelling retained for users coming from the R diagnostics ecosystem.
 check_zeroinflation = check_zero_inflation
 
 

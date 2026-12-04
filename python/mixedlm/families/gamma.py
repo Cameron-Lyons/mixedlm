@@ -45,7 +45,6 @@ class Gamma(Family):
         y, mu, wt = likelihood_inputs(y, mu, wt)
         if np.any(y <= 0) or np.any(mu <= 0):
             raise ValueError("Gamma likelihood responses and means must be positive")
-        # Unit dispersion with precision weights gives shape=wt, scale=mu/wt.
         return float(
             np.sum(xlogy(wt - 1, y) - wt * y / mu - gammaln(wt) - wt * (np.log(mu) - np.log(wt)))
         )

@@ -265,7 +265,6 @@ def plot_resid_group(
     resid = result.residuals(type="response", na_expand=False)
     codes = struct.level_indices
     if codes is None:
-        # Older results may only retain the fitted frame or the random design.
         frame = result.matrices.frame
         if frame is not None:
             import pandas as pd

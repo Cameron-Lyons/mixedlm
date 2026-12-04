@@ -23,7 +23,6 @@ def _cooks_distance(
 ) -> NDArray[np.floating]:
     """Cook's distance ``r**2 / (p * sigma**2) * h / (1 - h)**2``; NaN when ``p == 0``."""
     if n_params == 0:
-        # The normalization divides by the number of coefficients.
         return np.full(len(residuals), np.nan)
     h = np.clip(hat_values, 0, 1 - 1e-10)
     return (residuals**2 / (n_params * sigma**2)) * (h / (1 - h) ** 2)
@@ -47,7 +46,6 @@ class InfluenceResult:
     beta: NDArray[np.floating]
     vcov: NDArray[np.floating]
     model_type: str
-    # Deferred because only coefficient-deletion measures need the n x p product.
     _beta_sensitivity_factory: Callable[[], NDArray[np.floating]] | None = field(
         default=None, repr=False
     )
@@ -136,9 +134,6 @@ def _influence_glmer(model: GlmerResult) -> InfluenceResult:
     projection = model._working_projection
     vcov = model.vcov()
     mu = model.family.clamp_mu(model.fitted(type="response", na_expand=False))
-    # Convert Pearson residuals to the final weighted working residual. This
-    # retains the derivative's sign for decreasing links and the actual working
-    # weights when PIRLS clips them at numerical bounds.
     working_scale = (
         np.sqrt(projection.weights)
         * model.family.link.deriv(mu)

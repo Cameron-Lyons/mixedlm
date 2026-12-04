@@ -117,13 +117,8 @@ def check_collinearity(
 
     design, names, weights, weighting, center = _design_and_weights(model)
     standardized, retained = _weighted_standardize(design, weights, center=center)
-    # Columns map to terms by position, since a factor's generated contrast and
-    # another predictor can share a column name.
     column_terms = _column_terms(model, names)
     if center and len(retained) == design.shape[1]:
-        # Without an intercept, centering removes the constant direction from the
-        # term whose columns span it, such as a factor's indicators; that term is
-        # measured by its other columns, as with an intercept and its contrasts.
         dropped = _constant_spanning_column(design, standardized, retained, column_terms)
         if dropped is not None:
             standardized = np.delete(standardized, dropped, axis=1)
@@ -262,8 +257,6 @@ def _weighted_standardize(
     center: bool,
 ) -> tuple[NDArray[np.float64], list[int]]:
     """Standardize the varying columns and return them with their column indices."""
-    # A column's location and units cannot determine whether it is constant.
-    # Comparing representable values directly also keeps subnormal predictors.
     varying = np.any(design != (design[0] if center else 0.0), axis=0)
     retained = [index for index, keep in enumerate(varying) if keep]
     if not retained:
@@ -271,9 +264,6 @@ def _weighted_standardize(
 
     transformed = design[:, retained]
     if center:
-        # Subtract a baseline before scaling to preserve small differences near
-        # a large offset. Opposite extreme values can overflow subtraction; only
-        # those columns need to be scaled before removing the baseline.
         with np.errstate(over="ignore"):
             shifted = transformed - transformed[0]
         overflow = ~np.all(np.isfinite(shifted), axis=0)
@@ -284,8 +274,6 @@ def _weighted_standardize(
         transformed = shifted
     transformed /= np.max(np.abs(transformed), axis=0)
 
-    # Taking square roots before normalizing retains extreme relative weights
-    # whose ratios would underflow if weights were divided first.
     sqrt_weights = np.sqrt(weights)
     sqrt_weights /= np.max(sqrt_weights)
     if center:
