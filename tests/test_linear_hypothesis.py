@@ -226,4 +226,4 @@ def test_invalid_dataframe_constraints_raise(lmm_result) -> None:
 
 def test_invalid_model_raises() -> None:
     with pytest.raises(TypeError, match="fitted LmerResult or GlmerResult"):
-        linear_hypothesis(object(), np.array([1.0]))  # type: ignore[arg-type]
+        linear_hypothesis(object(), np.array([1.0]))

@@ -123,7 +123,7 @@ def singular_slopes(seed):
 def test_singular_correlated_slopes_are_never_worse_than_derivative_free_fits(seed):
     # Singular correlated slopes have several boundary optima, so variance
     # scales of correlated terms left near zero are always refitted. COBYQA
-    # alone (the earlier default) reaches a higher optimum for some seeds.
+    # alone reaches a higher optimum for some seeds.
     optimizer = LMMOptimizer(singular_slopes(seed))
     derivative_free = optimizer.optimize(method="COBYQA")
     result = optimizer.optimize(method="auto")
