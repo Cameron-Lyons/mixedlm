@@ -1,8 +1,8 @@
-# Linear Mixed Models
+# Linear mixed models
 
-This tutorial covers linear mixed models (LMMs) in depth, from simple random intercepts to complex nested and crossed designs.
+This tutorial covers linear mixed models (LMMs), including random intercepts, random slopes, nested and crossed designs, predictions, and diagnostics.
 
-## When to Use LMMs
+## When to use LMMs
 
 Use linear mixed models when:
 
@@ -11,11 +11,11 @@ Use linear mixed models when:
 - You want to estimate both population-level effects and group-specific deviations
 - You have random sampling of groups from a larger population
 
-## Random Intercept Model
+## Random intercept model
 
 The simplest mixed model allows intercepts to vary by group.
 
-### Example: Sleep Study
+### Example: sleep study
 
 ```python
 import mixedlm as mlm
@@ -39,7 +39,7 @@ y_{ij} = \beta_0 + \beta_1 \text{Days}_{ij} + u_j + \epsilon_{ij}
 
 where \(u_j \sim N(0, \sigma^2_u)\) is the random intercept for subject \(j\).
 
-### Interpreting Results
+### Interpreting results
 
 ```python
 # Fixed effects: population-level estimates
@@ -54,7 +54,7 @@ model.VarCorr()
 
 The variance components show how much variability is due to between-subject differences vs. within-subject residual variation.
 
-## Random Intercept and Slope Model
+## Random intercept and slope model
 
 Allow both intercepts and slopes to vary by group:
 
@@ -69,7 +69,7 @@ The formula `(Days | Subject)` includes:
 - Random slope (effect of sleep deprivation varies by subject)
 - Correlation between intercept and slope
 
-### Interpreting Correlation
+### Interpreting correlation
 
 ```python
 vc = model.VarCorr()
@@ -78,7 +78,7 @@ print(vc)
 
 The correlation tells you if subjects with higher baseline reaction times show larger or smaller effects of sleep deprivation.
 
-## Uncorrelated Random Effects
+## Uncorrelated random effects
 
 Force random effects to be uncorrelated with `||`:
 
@@ -96,7 +96,7 @@ Use this when:
 - Correlation is not of interest
 - The full model has convergence issues
 
-## Nested Random Effects
+## Nested random effects
 
 When groups are nested (e.g., students within schools within districts):
 
@@ -108,7 +108,7 @@ model = mlm.lmer("score ~ treatment + (1 | school/classroom)", data)
 model = mlm.lmer("score ~ treatment + (1 | school) + (1 | school:classroom)", data)
 ```
 
-### Example: Pastes Data
+### Example: pastes data
 
 ```python
 pastes = mlm.load_pastes()
@@ -118,7 +118,7 @@ model = mlm.lmer("strength ~ (1 | batch/sample)", pastes)
 print(model.summary())
 ```
 
-## Crossed Random Effects
+## Crossed random effects
 
 When groups are crossed (not nested):
 
@@ -127,7 +127,7 @@ When groups are crossed (not nested):
 model = mlm.lmer("rating ~ (1 | subject) + (1 | item)", data)
 ```
 
-### Example: Penicillin Assay
+### Example: penicillin assay
 
 Every sample is tested on every plate, so the two grouping factors are crossed:
 
@@ -139,9 +139,9 @@ print(model.VarCorr())
 ```
 
 The larger `load_insteval()` dataset (73,421 ratings) has students crossed with
-instructors; fitting it takes noticeably longer than these small examples.
+instructors; fitting it takes longer than these small examples.
 
-## Multiple Random Slopes
+## Multiple random slopes
 
 Include multiple random slopes:
 
@@ -155,7 +155,7 @@ This estimates:
 - Random slopes for x1 and x2
 - Covariance matrix for all three random effects
 
-## REML vs ML Estimation
+## REML vs ML estimation
 
 By default, mixedlm uses REML (Restricted Maximum Likelihood):
 
@@ -169,9 +169,9 @@ model_ml = mlm.lmer("Reaction ~ Days + (Days | Subject)", data, REML=False)
 
 Use ML when comparing models with different fixed effects. Use REML for final variance estimates.
 
-## Model Comparison
+## Model comparison
 
-### Comparing Random Effects Structures
+### Comparing random effects structures
 
 Compare models with different random effects using likelihood ratio tests:
 
@@ -189,7 +189,7 @@ mlm.anova(m1, m2)
 !!! note
     Use `REML=False` when comparing models with different random effects structures.
 
-### Comparing Fixed Effects
+### Comparing fixed effects
 
 For fixed effects comparisons, use Type III ANOVA or drop1. The cake data has
 two crossed treatment factors, with replicates nested in recipes:
@@ -207,7 +207,7 @@ cake_model.drop1(cake)
 
 ## Predictions
 
-### Conditional Predictions
+### Conditional predictions
 
 Include random effects in predictions (default):
 
@@ -224,7 +224,7 @@ model.predict()
 model.predict(newdata=new_data)
 ```
 
-### Marginal Predictions
+### Marginal predictions
 
 Exclude random effects (set to zero):
 
@@ -232,7 +232,7 @@ Exclude random effects (set to zero):
 model.predict(newdata=new_data, re_form="~0")
 ```
 
-### Prediction Uncertainty
+### Prediction uncertainty
 
 Request pointwise uncertainty for the conditional mean or a future observation:
 
@@ -258,11 +258,11 @@ new_group_pi = model.predict(
 ```
 
 `se_fit` is the standard error of the predicted mean. A prediction interval is wider because
-its bounds additionally include the residual variance.
+its bounds also include the residual variance.
 
-## Handling Convergence Issues
+## Handling convergence issues
 
-### Check Convergence
+### Check convergence
 
 ```python
 conv = mlm.checkConv(model)
@@ -270,7 +270,7 @@ if not conv.converged:
     print(conv.messages)
 ```
 
-### Try Different Optimizers
+### Try different optimizers
 
 ```python
 # Use allFit to try multiple optimizers
@@ -278,16 +278,16 @@ all_results = model.allFit(data)
 print(all_results.summary)
 ```
 
-### EM-REML Initialization
+### EM-REML initialization
 
-For models that struggle to converge from default starting values, use EM-REML initialization to find better starting points:
+When direct optimization does not converge from default starting values, use EM-REML initialization to find starting parameters:
 
 ```python
 ctrl = mlm.LmerControl(em_init=True, em_maxiter=50)
 model = mlm.lmer("Reaction ~ Days + (Days | Subject)", data, control=ctrl)
 ```
 
-### Simplify Random Effects
+### Simplify random effects
 
 If the full model won't converge:
 
@@ -295,7 +295,7 @@ If the full model won't converge:
 2. Remove random slopes: `(1 | Subject)` instead of `(Days | Subject)`
 3. Check for near-zero variance components
 
-### Singular Fits
+### Singular fits
 
 A singular fit means some variance component is estimated at zero:
 
@@ -306,7 +306,7 @@ if model.is_singular():
 
 ## Diagnostics
 
-### Residual Plots
+### Residual plots
 
 ```python
 from mixedlm.diagnostics import plot_diagnostics
@@ -321,7 +321,7 @@ This creates:
 - Scale-location plot
 - Residuals by group
 
-### Influence Measures
+### Influence measures
 
 ```python
 from mixedlm.diagnostics import cooks_distance, influence
@@ -333,7 +333,7 @@ inf = influence(model)
 cd = cooks_distance(inf)
 ```
 
-## Complete Example
+## Complete example
 
 ```python
 import mixedlm as mlm

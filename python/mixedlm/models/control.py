@@ -144,8 +144,7 @@ def _build_scipy_options(
 class LmerControl:
     """Control parameters for linear mixed model fitting.
 
-    This class provides fine-grained control over the optimization
-    process when fitting linear mixed-effects models with `lmer()`.
+    Configure optimization and convergence checks for ``lmer()``.
 
     Parameters
     ----------
@@ -300,15 +299,14 @@ class LmerControl:
 class GlmerControl:
     """Control parameters for generalized linear mixed model fitting.
 
-    This class provides fine-grained control over the optimization
-    process when fitting generalized linear mixed-effects models with `glmer()`.
+    Configure optimization, PIRLS, and convergence checks for ``glmer()``.
 
     Parameters
     ----------
     optimizer : str, default "COBYQA"
         Optimization algorithm to use. Options:
-        - "COBYQA": Constrained Optimization BY Quadratic Approximations -
-          default. Derivative-free, so it tolerates the approximate inner
+        - "COBYQA": Constrained Optimization BY Quadratic Approximations
+          (default). Derivative-free, so it tolerates the approximate inner
           PIRLS solve that can stop finite-difference gradient methods early.
         - "bobyqa": Deprecated compatibility alias for "COBYQA"
         - "L-BFGS-B": Limited-memory BFGS with bounds

@@ -859,7 +859,7 @@ class GlmerResult(MerResultMixin):
     def refitML(self) -> GlmerResult:
         """Return self since GLMMs are always fit with ML.
 
-        GLMMs do not use REML estimation, so this method simply returns
+        GLMMs do not use REML estimation, so this method returns
         the current result unchanged. It exists for API consistency with
         LmerResult.
 

@@ -1,4 +1,4 @@
-# Power Analysis
+# Power analysis
 
 Simulation-based power analysis uses a fitted LMM or GLMM as the generating model.
 The pilot coefficients and variance components define the alternative hypothesis.

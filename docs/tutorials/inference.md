@@ -1,14 +1,14 @@
-# Statistical Inference
+# Statistical inference
 
 This tutorial covers hypothesis testing, confidence intervals, and model comparison for mixed models.
 
-## Cross-Validation
+## Cross-validation
 
-Cross-validation asks how accurately a fitted model predicts observations that
+Cross-validation measures how accurately a fitted model predicts observations that
 were not used for estimation. Mixed models require choosing the level of
 generalization explicitly.
 
-### Predicting New Rows Within Known Groups
+### Predicting new rows within known groups
 
 Case-level folds split individual observations. A held-out row can use a random
 effect estimated from other training rows for the same group.
@@ -28,7 +28,7 @@ case_cv = mlm.cross_validate(
 print(case_cv.scores)
 ```
 
-### Predicting Entirely New Groups
+### Predicting entirely new groups
 
 Set `group` to keep every cluster wholly inside one test fold. Since test groups
 are absent from training, the default prediction uses the fixed-effects portion
@@ -94,9 +94,9 @@ Always inspect `all_converged`, `any_singular`, and their per-fold columns. A
 validation score based on failed or boundary fold fits should not be interpreted
 without revisiting the model or optimizer settings.
 
-## P-values for Fixed Effects
+## P-values for fixed effects
 
-### Satterthwaite Degrees of Freedom
+### Satterthwaite degrees of freedom
 
 By default, `summary()` reports p-values using Satterthwaite degrees of freedom:
 
@@ -118,15 +118,15 @@ Fixed effects:
 Days            10.467       1.546  17.0    6.771    <0.001
 ```
 
-### Kenward-Roger Degrees of Freedom
+### Kenward-Roger degrees of freedom
 
-For small samples, Kenward-Roger provides better approximation:
+For small samples, Kenward-Roger gives a more accurate approximation:
 
 ```python
 print(model.summary(ddf_method="Kenward-Roger"))
 ```
 
-### Direct Access to DDF
+### Direct access to DDF
 
 ```python
 from mixedlm import satterthwaite_df, kenward_roger_df, pvalues_with_ddf
@@ -139,14 +139,14 @@ kr_df = kenward_roger_df(model)
 pvals = pvalues_with_ddf(model, method="Satterthwaite")
 ```
 
-### When to Use Each Method
+### When to use each method
 
 | Method | Use when |
 |--------|----------|
 | Satterthwaite | Default choice, fast, good for most cases |
 | Kenward-Roger | Small samples, complex random effects, more accurate but slower |
 
-## Custom Linear Hypotheses
+## Custom linear hypotheses
 
 Use `linear_hypothesis` when the null cannot be expressed as a single formula
 term or nested-model comparison. It tests linear combinations of the fitted
@@ -199,9 +199,9 @@ weights are safer when coefficient order may change. LMMs use F tests by
 default; GLMMs use chi-square tests. Supply `denominator_df` when a specific
 small-sample denominator DF is required.
 
-## Confidence Intervals
+## Confidence intervals
 
-### Wald Intervals
+### Wald intervals
 
 Fast, and for fixed effects only; as in lme4, Wald intervals for variance
 parameters are NaN:
@@ -211,7 +211,7 @@ ci = model.confint(method="Wald")
 print(ci)
 ```
 
-### Profile Likelihood Intervals
+### Profile likelihood intervals
 
 More accurate, especially for variance components:
 
@@ -230,9 +230,9 @@ for parameter in model.variance_parameters():
     print(parameter.name, parameter.description, ci[parameter.name])
 ```
 
-### Bootstrap Intervals
+### Bootstrap intervals
 
-Most robust but computationally intensive. This quick example uses 50
+Bootstrap intervals make no normal or quadratic likelihood assumption, at higher computational cost. This quick example uses 50
 replicates; use 1000 or more for reported intervals:
 
 ```python
@@ -248,9 +248,9 @@ print(ci)
 | Profile | Medium | Excellent | Excellent |
 | Bootstrap | Slow | Excellent | Excellent |
 
-## Model Comparison
+## Model comparison
 
-### Likelihood Ratio Tests
+### Likelihood ratio tests
 
 Compare nested models:
 
@@ -283,9 +283,9 @@ result = mlm.anova_type3(cake_model)
 print(result)
 ```
 
-Type III tests are marginal: each effect is tested controlling for all others.
+Type III tests are marginal, testing each effect while adjusting for all other terms.
 
-### Single Term Deletions (drop1)
+### Single term deletions (drop1)
 
 Assess each term's contribution:
 
@@ -299,9 +299,9 @@ Lower-order terms are retained when they belong to a higher-order interaction.
 Linear mixed models originally fitted with REML are automatically refitted with
 ML so that fixed-effect deletion likelihoods and AIC values are comparable.
 
-## Estimated Marginal Means (emmeans)
+## Estimated marginal means (emmeans)
 
-### Computing Marginal Means
+### Computing marginal means
 
 ```python
 # Marginal means for each recipe, averaged over temperatures
@@ -309,7 +309,7 @@ em = mlm.emmeans(cake_model, "recipe")
 print(em)
 ```
 
-### Pairwise Contrasts
+### Pairwise contrasts
 
 ```python
 # All pairwise comparisons
@@ -317,7 +317,7 @@ contrasts = em.pairs()
 print(contrasts)
 ```
 
-### Custom Contrasts
+### Custom contrasts
 
 ```python
 # Compare each recipe with the first (control) level
@@ -325,7 +325,7 @@ contrasts = em.contrast("trt.vs.ctrl")
 print(contrasts)
 ```
 
-### Multiple Comparison Adjustment
+### Multiple comparison adjustment
 
 ```python
 contrasts = em.pairs(adjust="bonferroni")
@@ -338,9 +338,9 @@ unadjusted = em.contrast("pairwise", adjust="none")
 `em.pairs()` and `em.contrast("pairwise")` default to Tukey adjustment.
 Unknown adjustment names raise an error; names are case-insensitive.
 
-## Profile Likelihood
+## Profile likelihood
 
-### Computing Profiles
+### Computing profiles
 
 Compute likelihood profiles for the fixed-effect coefficients. For LMMs, each
 constrained value re-optimizes the covariance parameters, the other fixed
@@ -350,7 +350,7 @@ effects, and the residual scale by maximum likelihood:
 profiles = model.profile()
 ```
 
-### Visualizing Profiles
+### Visualizing profiles
 
 ```python
 from mixedlm import plot_profiles
@@ -361,7 +361,7 @@ plot_profiles(profiles)
 Near the optimum, the default signed square-root deviance (`zeta`) plot is
 approximately linear.
 
-### 2D Profile Slices
+### 2D profile slices
 
 Examine the relationship between two parameters:
 
@@ -372,7 +372,7 @@ profile_2d = slice2D(model, "(Intercept)", "Days", n_points=20)
 profile_2d.plot()
 ```
 
-### Profile-Based CIs
+### Profile-based CIs
 
 ```python
 from mixedlm.inference import confint_profile
@@ -381,9 +381,9 @@ ci = confint_profile(profiles)
 print(ci)
 ```
 
-## Parametric Bootstrap
+## Parametric bootstrap
 
-### Basic Bootstrap
+### Basic bootstrap
 
 ```python
 from mixedlm import bootCI, bootMer
@@ -405,7 +405,7 @@ samples for every worker count. Run parallel work under an
 `if __name__ == "__main__":` guard, as described in
 [parallel execution](../api/inference.md#parallel-execution).
 
-### Bootstrap for Specific Statistics
+### Bootstrap for specific statistics
 
 ```python
 # Select a named parameter from the tidy interval table
@@ -416,7 +416,7 @@ days_index = boot.fixed_names.index("Days")
 days_samples = boot.beta_samples[:, days_index]
 ```
 
-### Bootstrap for Predictions
+### Bootstrap for predictions
 
 ```python
 import numpy as np
@@ -428,9 +428,9 @@ prediction_samples = intercept + 10 * days
 prediction_ci = np.quantile(prediction_samples, [0.025, 0.975])
 ```
 
-## Testing Random Effects
+## Testing random effects
 
-### Is the Random Effect Needed?
+### Is the random effect needed?
 
 Compare the ML fit with an ordinary least squares fit of the same fixed effects:
 
@@ -450,11 +450,11 @@ lrt = 2 * (m1.logLik().value - loglik_ols)
 p_value = 0.5 * stats.chi2.sf(lrt, df=1)
 ```
 
-### Testing Variance Components
+### Testing variance components
 
 Likelihood ratio tests for variance components are conservative because the null hypothesis is on the boundary of the parameter space. The p-value from a chi-square test should typically be halved.
 
-## Multiple Optimizers (allFit)
+## Multiple optimizers (allFit)
 
 Check if results are sensitive to optimizer choice:
 
@@ -467,10 +467,10 @@ print(all_results.is_consistent())
 The default list contains every installed solver from
 `mixedlm.estimation.available_optimizers()`, and the refits keep the model's other
 control settings. `is_consistent()` checks whether the converged fits reach the
-same deviance. If different optimizers give very different results, the model may
-be problematic. Pass `n_jobs` to run the refits in worker processes.
+same deviance. If different optimizers disagree on the deviance or estimates, check the
+model specification and scaling. Pass `n_jobs` to run the refits in worker processes.
 
-## Checking Convergence
+## Checking convergence
 
 ```python
 conv = mlm.checkConv(model)
@@ -481,7 +481,7 @@ if not conv.converged:
         print(f"  - {msg}")
 ```
 
-## Complete Example
+## Complete example
 
 ```python
 import mixedlm as mlm

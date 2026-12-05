@@ -7,7 +7,7 @@
 - SciPy >= 1.14
 - pandas >= 1.5
 
-## Basic Installation
+## Basic installation
 
 Install mixedlm from PyPI:
 
@@ -29,7 +29,7 @@ This installs the core package with pandas support. Polars support is optional:
     pip install mixedlm[polars]
     ```
 
-## Optional Dependencies
+## Optional dependencies
 
 ### Plotting
 
@@ -42,7 +42,7 @@ pip install mixedlm[plots]
 This installs matplotlib >= 3.5 and Pillow >= 13.0, which includes image-processing
 security fixes unavailable in earlier Pillow releases.
 
-### Additional Optimizers
+### Additional optimizers
 
 The core package includes SciPy's optimizers. Install the optimizer extra for
 the NLopt algorithms, such as `nloptwrap_BOBYQA`, `nloptwrap_NEWUOA`, and
@@ -54,13 +54,13 @@ pip install mixedlm[optimizers]
 
 This installs nlopt.
 
-### All Optional Dependencies
+### All optional dependencies
 
 ```bash
 pip install mixedlm[plots,optimizers]
 ```
 
-## Installing from Source
+## Installing from source
 
 Clone the repository and install in development mode:
 
@@ -75,9 +75,9 @@ Building from source requires:
 - Rust toolchain (for the Rust backend)
 - maturin >= 1.4
 
-The Rust components are automatically compiled during installation.
+Installation compiles the Rust extension.
 
-## Verifying Installation
+## Verifying installation
 
 ```python
 import mixedlm as mlm
@@ -95,7 +95,7 @@ print(result.fixef())
 
 ### ImportError: No module named 'mixedlm._rust'
 
-The Rust extension failed to build. Ensure you have the Rust toolchain installed:
+The Rust extension failed to build. Install a Rust toolchain:
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh

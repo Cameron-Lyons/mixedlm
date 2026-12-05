@@ -1,6 +1,6 @@
-# Formula Syntax
+# Formula syntax
 
-This page provides a complete reference for the formula syntax used in mixedlm.
+This page documents the formula syntax supported by mixedlm.
 
 ## Overview
 
@@ -12,12 +12,12 @@ mixedlm uses lme4-style formulas to specify mixed models:
 
 The formula has two parts:
 
-1. **Fixed effects**: Standard regression terms
-2. **Random effects**: Enclosed in parentheses with `|` separating effects from grouping factor
+1. **Fixed effects.** Standard regression terms.
+2. **Random effects.** Terms enclosed in parentheses with `|` separating effects from the grouping factor.
 
-## Fixed Effects
+## Fixed effects
 
-### Basic Terms
+### Basic terms
 
 ```python
 # Intercept only
@@ -30,7 +30,7 @@ The formula has two parts:
 "y ~ x1 + x2 + x3"
 ```
 
-### Column Names with Spaces or Operators
+### Column names with spaces or operators
 
 Wrap non-syntactic column names in backticks. This works for responses, fixed effects,
 interactions, random slopes, and grouping factors:
@@ -64,7 +64,7 @@ formula, or in its random-effect bar, and its first factor varies fastest in
 the design. So `a + b + b:a` has the term `a:b`, with columns in lme4's order.
 Use `I(x**2)` for a squared predictor.
 
-### Crossing and Nesting
+### Crossing and nesting
 
 As in R, `^` crosses a group of terms up to the given order, parentheses group
 terms, and `/` nests terms within the factors to its left:
@@ -93,7 +93,7 @@ every level. So `a + a:x` and `a / x` fit a separate slope for each level of
 of the first term that has a factor gets a column for every level, as in R:
 `0 + x + a` and `0 + x + x:a` code `a` with all its levels.
 
-### Polynomial Terms
+### Polynomial terms
 
 `poly(x, degree)` adds orthogonal polynomial columns, like R's `poly()`. They
 span the same space as raw powers but are uncorrelated, which keeps the fit
@@ -169,7 +169,7 @@ model = mlm.lmer("Reaction ~ poly(Days, 2) + (scale(Days) | Subject)", sleep)
 model.fixef()  # (Intercept), poly(Days, 2)1, poly(Days, 2)2
 ```
 
-### Removing the Intercept
+### Removing the intercept
 
 ```python
 # No intercept
@@ -196,7 +196,7 @@ Cook's distance is `NaN` because its normalization divides by the number of fixe
 coefficients. Models without random effects evaluate the likelihood directly
 without running a covariance-parameter optimizer.
 
-### Removing Terms
+### Removing terms
 
 Use `-` to remove individual terms or terms introduced by `*`. Operations are
 applied from left to right, so a later `+` can add a term back:
@@ -212,9 +212,9 @@ applied from left to right, so a later `+` can add a term back:
 "y ~ 0 + x + 1"
 ```
 
-### Categorical Variables
+### Categorical variables
 
-Categorical variables are automatically dummy-coded:
+Categorical variables are dummy-coded:
 
 ```python
 # Treatment with 3 levels -> 2 dummy variables
@@ -277,9 +277,9 @@ by_failures = mlm.glmer(
 )
 ```
 
-## Random Effects
+## Random effects
 
-### Random Intercept
+### Random intercept
 
 Allow the intercept to vary by group:
 
@@ -291,7 +291,7 @@ Model: \(y_{ij} = \beta_0 + \beta_1 x_{ij} + u_j + \epsilon_{ij}\)
 
 where \(u_j \sim N(0, \sigma^2_u)\)
 
-### Random Slope
+### Random slope
 
 Allow a predictor's effect to vary by group:
 
@@ -300,7 +300,7 @@ Allow a predictor's effect to vary by group:
 "y ~ x + (0 + x | group)"
 ```
 
-### Random Intercept and Slope (Correlated)
+### Random intercept and slope (correlated)
 
 The most common specification:
 
@@ -316,7 +316,7 @@ This estimates:
 - Variance of random slopes: \(\sigma^2_{u_1}\)
 - Correlation between intercepts and slopes: \(\rho\)
 
-### Random Intercept and Slope (Uncorrelated)
+### Random intercept and slope (uncorrelated)
 
 Force random effects to be independent:
 
@@ -343,7 +343,7 @@ formula to keep all encoded random-effect columns independent.
 - Correlation not of interest
 - Full model has convergence issues
 
-### Multiple Random Slopes
+### Multiple random slopes
 
 ```python
 "y ~ x1 + x2 + (x1 + x2 | group)"
@@ -351,7 +351,7 @@ formula to keep all encoded random-effect columns independent.
 
 Estimates a 3×3 covariance matrix for (intercept, x1-slope, x2-slope).
 
-## Nested Random Effects
+## Nested random effects
 
 When groups are nested (e.g., students within schools):
 
@@ -376,8 +376,8 @@ backticks in group labels: a literal column named `school:class` is reported as
 `` `school:class` `` and remains distinct from the joint factor `school:class`.
 Use these labels when selecting a group or setting its covariance structure;
 `result.ngrps()` shows the available names. Slashes and backslashes within
-individual group labels are escaped when constructing joint levels, preventing
-distinct combinations from merging.
+individual group labels are escaped when constructing joint levels, so distinct
+combinations do not merge.
 
 ### Example
 
@@ -396,7 +396,7 @@ This fits:
 - Random intercept for school
 - Random intercept for classroom within school
 
-## Crossed Random Effects
+## Crossed random effects
 
 When grouping factors are crossed (not nested):
 
@@ -416,23 +416,23 @@ model = mlm.lmer(
 )
 ```
 
-## Complex Random Effects
+## Complex random effects
 
-### Different Effects for Different Factors
+### Different effects for different factors
 
 ```python
 # Random intercept for subject, random slope for item
 "y ~ x + (x | subject) + (1 | item)"
 ```
 
-### Combining Nested and Crossed
+### Combining nested and crossed
 
 ```python
 # Students in schools, crossed with items
 "y ~ x + (1 | school/student) + (1 | item)"
 ```
 
-## Summary Table
+## Summary table
 
 | Pattern | Description |
 |---------|-------------|
@@ -450,9 +450,9 @@ model = mlm.lmer(
 | `offset(log(t))` | Known offset with coefficient one |
 | `cbind(s, n - s) ~ ...`, `s / n ~ ...` | Binomial successes and failures, or successes and trials |
 
-## Practical Considerations
+## Practical considerations
 
-### Keep It Simple
+### Keep it simple
 
 Start with simple random effects and add complexity only if needed:
 
@@ -460,13 +460,13 @@ Start with simple random effects and add complexity only if needed:
 2. Add random slope: `(x | g)`
 3. If convergence issues, try uncorrelated: `(x || g)`
 
-### Maximal vs Parsimonious
+### Maximal vs parsimonious
 
-**Maximal approach** (Barr et al., 2013): Include all random effects that the design supports.
+**Maximal approach** (Barr et al., 2013). Include all random effects that the design supports.
 
-**Parsimonious approach**: Start simple, add complexity if justified by data.
+**Parsimonious approach.** Start with a simple random-effects structure and add complexity when the data supports it.
 
-mixedlm recommendation: Start with the maximal model supported by your design. Simplify if you encounter convergence issues.
+Start with the maximal model supported by the design, and simplify if the fit is singular or fails to converge.
 
 ### Identifiability
 
@@ -477,7 +477,7 @@ Some random effects structures aren't identifiable:
 "y ~ (x | g1) + (x | g2)"  # Same slope varies by two factors
 ```
 
-### Singular Fits
+### Singular fits
 
 If variance is estimated at zero, the model is singular:
 
@@ -488,9 +488,9 @@ if model.is_singular():
     model = mlm.lmer("y ~ x + (1 | g)", data)
 ```
 
-## Formula Utilities
+## Formula utilities
 
-### Parsing Formulas
+### Parsing formulas
 
 ```python
 from mixedlm import findbars, nobars, parse_formula
@@ -506,7 +506,7 @@ fixed = nobars(formula)
 # 'y ~ x'
 ```
 
-### Checking Formula Type
+### Checking formula type
 
 ```python
 from mixedlm import is_mixed_formula
@@ -515,16 +515,16 @@ is_mixed_formula("y ~ x + (1 | g)")  # True
 is_mixed_formula("y ~ x")            # False
 ```
 
-## Common Mistakes
+## Common mistakes
 
-### Invalid or Incomplete Expressions
+### Invalid or incomplete expressions
 
 The parser rejects an incomplete term, missing operator, unmatched parenthesis,
 unknown function, or unsupported expression with its position in the formula. It
 never fits only the valid prefix of a formula. For example, `"y ~ x +"` and
 `"y ~ spline(x)"` raise errors.
 
-### Using `^` or `/` for Arithmetic
+### Using `^` or `/` for arithmetic
 
 Outside a function call, `^`, `*` and `/` are formula operators, as in R:
 `y ~ x / z` means `x + x:z`, not a ratio. Put arithmetic inside `I()`:
@@ -534,7 +534,7 @@ Outside a function call, `^`, `*` and `/` are formula operators, as in R:
 "y ~ I(x**2)"      # the square; "y ~ x^2" raises an error
 ```
 
-### Forgetting the Intercept in Random Effects
+### Forgetting the intercept in random effects
 
 ```python
 # This includes random intercept:
@@ -554,7 +554,7 @@ Outside a function call, `^`, `*` and `/` are formula operators, as in R:
 "y ~ x + (x || g)"
 ```
 
-### Incorrect Nesting Syntax
+### Incorrect nesting syntax
 
 ```python
 # Correct: classroom within school
@@ -564,7 +564,7 @@ Outside a function call, `^`, `*` and `/` are formula operators, as in R:
 "y ~ x + (1 | school) + (1 | classroom)"  # Only if truly crossed
 ```
 
-### Too Complex for Data
+### Too complex for data
 
 If you have 5 groups, don't try to estimate:
 
@@ -573,4 +573,4 @@ If you have 5 groups, don't try to estimate:
 "y ~ x + (x1 + x2 | g)"  # Won't work well
 ```
 
-Rule of thumb: Need at least 5-10 groups per variance parameter.
+Plan for at least 5 to 10 groups per variance parameter.

@@ -28,7 +28,7 @@ because squaring has an interior minimum there. Custom inverse links with
 interior extrema should override this method. Prediction, adjusted-effect, and
 marginal-mean confidence intervals all use it.
 
-## Available Families
+## Available families
 
 ### Gaussian
 
@@ -135,7 +135,7 @@ mlm.families.NegativeBinomial(theta=1.0, link="log")
 
 **Parameters:**
 
-- `theta`: Dispersion parameter. Larger values = less overdispersion.
+- `theta`: Dispersion parameter. Larger values correspond to less overdispersion.
 
 **Default link:** log
 
@@ -153,7 +153,7 @@ model = mlm.glmer(
 model = mlm.glmer_nb("count ~ x + (1 | g)", data)
 ```
 
-## Likelihood Reporting
+## Likelihood reporting
 
 `model.logLik()` includes the response-density constants for all built-in
 families, using the fitted Laplace or adaptive Gauss-Hermite approximation.
@@ -202,7 +202,7 @@ distinguishes relative and absolute, conditional and marginal deviances. lme4
 documents that its adaptive-quadrature likelihood may omit response constants;
 mixedlm includes them for every supported approximation.
 
-## Custom Families
+## Custom families
 
 ### CustomFamily
 
@@ -284,7 +284,7 @@ quasi_binom = QuasiFamily(Binomial(), phi=2.0)
 Quasi families define no response distribution, so `simulate()`, `bootMer()`,
 and `powerSim()` raise `NotImplementedError` for them.
 
-## Family Components
+## Family components
 
 Each family provides:
 
@@ -326,7 +326,7 @@ y = np.array([0.0, 1.0, 1.0])
 dev_resid = fam.deviance_residuals(y, mu)
 ```
 
-### Distribution Diagnostics
+### Distribution diagnostics
 
 For fitted GLMMs, the diagnostics module can compare the observed conditional
 variance and zero count with the selected family:
@@ -340,11 +340,11 @@ The zero check supports Poisson, negative-binomial, and binomial families.
 Quasi-families define a variance function but not the zero probability required
 for that check.
 
-## Link Functions
+## Link functions
 
-### Available Links
+### Available links
 
-| Link | Function | Inverse | Typical Use |
+| Link | Function | Inverse | Typical use |
 |------|----------|---------|-------------|
 | identity | \(\eta = \mu\) | \(\mu = \eta\) | Gaussian |
 | log | \(\eta = \log(\mu)\) | \(\mu = e^\eta\) | Poisson, Gamma |
@@ -354,17 +354,17 @@ for that check.
 | inverse | \(\eta = 1/\mu\) | \(\mu = 1/\eta\) | Gamma |
 | sqrt | \(\eta = \sqrt{\mu}\) | \(\mu = \eta^2\) | Poisson |
 
-### Choosing a Link
+### Choosing a link
 
-- **logit**: Standard for binary/proportional data. Coefficients are log-odds ratios.
-- **probit**: Similar to logit, assumes normal latent variable.
-- **cloglog**: For rare events, asymmetric around 0.5.
-- **log**: For counts. Coefficients are log rate ratios.
-- **identity**: When you want coefficients on the original scale.
+- **logit.** Standard for binary and proportional data. Coefficients are log-odds ratios.
+- **probit.** Similar to logit, based on a normal latent variable.
+- **cloglog.** Asymmetric around 0.5; often used for rare events.
+- **log.** Standard for count data. Coefficients are log rate ratios.
+- **identity.** Keeps coefficients on the original response scale.
 
-## Usage Examples
+## Usage examples
 
-### Binomial with Different Links
+### Binomial with different links
 
 ```python
 import mixedlm as mlm
@@ -388,7 +388,7 @@ print(f"Logit AIC: {model_logit.AIC()}")
 print(f"Probit AIC: {model_probit.AIC()}")
 ```
 
-### Overdispersed Counts
+### Overdispersed counts
 
 ```py
 # Check for overdispersion with Poisson
@@ -403,7 +403,7 @@ print(mlm.diagnostics.check_overdispersion(pois_model))
 nb_model = mlm.glmer_nb("count ~ x + (1 | g)", data, theta=2.0)
 ```
 
-### Quasi-Likelihood Dispersion
+### Quasi-likelihood dispersion
 
 ```py
 from mixedlm.families import QuasiFamily

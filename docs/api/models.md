@@ -12,7 +12,7 @@ A finite fit that reaches an iteration limit can still be returned with
 `converged=False`. Final deviance is recomputed with the reported estimates,
 including the `nAGQ` requested when constructing a modular GLMM result.
 
-## Model Fitting Functions
+## Model fitting functions
 
 ### lmer
 
@@ -161,7 +161,7 @@ model = mlm.nlmer(
 )
 ```
 
-## Control Classes
+## Control classes
 
 Control objects configure optimization and convergence settings.
 
@@ -254,9 +254,9 @@ A fit that reaches its inner limit without converging reports
 
 Pass quadrature order to `glmer(..., nAGQ=7)`.
 
-## Modular Interface
+## Modular interface
 
-For advanced users who need fine-grained control over the fitting process.
+Use the modular functions to inspect or replace individual steps of the fitting pipeline.
 
 ### lFormula
 
@@ -370,9 +370,9 @@ passing that shorter vector retains the PIRLS objective at the chosen quadrature
 order. In particular, `devfun(opt_result.theta)` generally differs from the final
 joint deviance; evaluate `devfun(np.r_[opt_result.theta, opt_result.beta])` instead.
 
-## Usage Examples
+## Usage examples
 
-### Basic Linear Mixed Model
+### Basic linear mixed model
 
 ```python
 import mixedlm as mlm
@@ -382,7 +382,7 @@ model = mlm.lmer("Reaction ~ Days + (Days | Subject)", data)
 print(model.summary())
 ```
 
-### GLMM with Control Settings
+### GLMM with control settings
 
 ```python
 control = mlm.GlmerControl(
@@ -399,7 +399,7 @@ model = mlm.glmer(
 )
 ```
 
-### Modular Fitting
+### Modular fitting
 
 ```python
 # Step-by-step fitting for custom workflows

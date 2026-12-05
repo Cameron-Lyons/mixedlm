@@ -212,7 +212,7 @@ def em_reml_simple(
     """Fit linear mixed model using EM-REML algorithm.
 
     This is an EM-REML implementation that supports models with multiple
-    random effects and random slopes. It can be used as a robust initialization
+    random effects and random slopes. It can be used as an initialization
     method before switching to direct optimization.
 
     The algorithm alternates between:
@@ -230,7 +230,7 @@ def em_reml_simple(
     verbose : int, default 0
         Verbosity level (0 = silent, 1 = show iterations).
     variance_floor : float, default 1e-8
-        Minimum value for variance components to ensure numerical stability.
+        Minimum value for variance components for numerical stability.
     min_iter_converge : int, default 5
         Minimum number of iterations before checking for convergence.
     sigma2_u_init_scale : float, default 0.5
@@ -250,8 +250,8 @@ def em_reml_simple(
     and uncorrelated), and multiple random effect structures with unstructured
     covariance (cov_type='us'), compound symmetry ('cs'), or AR(1) ('ar1').
 
-    The EM algorithm tends to be more robust to poor starting values but
-    converges more slowly than direct optimization methods.
+    The EM algorithm is less sensitive to poor starting values than direct
+    optimization, though it converges more slowly.
 
     References
     ----------

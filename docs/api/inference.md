@@ -10,7 +10,7 @@ cutoffs for valid levels close to one. A finite cutoff does not guarantee finite
 endpoints when the model itself has undefined uncertainty or a response
 transformation overflows.
 
-## Parallel Execution
+## Parallel execution
 
 Bootstrap (`bootMer()`, `bootstrap_lmer()`, `bootstrap_glmer()`,
 `bootstrap_nlmer()`, and nonlinear `confint(method="boot")`), term deletion
@@ -64,7 +64,7 @@ Native code is also safe in processes you fork yourself, for example with
 `os.fork()` or a multiprocessing `"fork"` pool: a forked child runs native
 kernels on a single thread instead of hanging.
 
-## Linear Hypotheses
+## Linear hypotheses
 
 ### linear_hypothesis
 
@@ -128,7 +128,8 @@ degrees of freedom unless `denominator_df` is provided explicitly.
 - `level`: Confidence level for row-level intervals
 
 **Returns:** `LinearHypothesisResult`
-## Cross-Validation
+
+## Cross-validation
 
 ### cross_validate
 
@@ -249,7 +250,7 @@ weights attached to large observations, and constant responses score one for exa
 predictions and zero otherwise. Fold means and sample standard deviations also avoid
 overflow from intermediate sums and squares.
 
-## Model Comparison
+## Model comparison
 
 ### model_selection
 
@@ -344,7 +345,7 @@ that model with every installed solver instead; see
 converged fits reach the same deviance, and `best_fit()` returns the fit with the
 lowest deviance.
 
-## Degrees of Freedom
+## Degrees of freedom
 
 ### satterthwaite_df
 
@@ -389,7 +390,7 @@ pvals = mlm.pvalues_with_ddf(model, method="Satterthwaite")
 **Returns:** Dictionary mapping coefficient names to `(estimate, t_value, p_value)`
 tuples.
 
-## Estimated Marginal Means
+## Estimated marginal means
 
 ### ggpredict
 
@@ -784,7 +785,7 @@ Repeated coefficient labels remain separate rows in `bootCI`, in sample-column
 order. Bootstrap dictionary methods (`ci()` and `se()`) reject repeated labels
 because a dictionary cannot represent both coefficients under one key.
 
-## Profile Likelihood
+## Profile likelihood
 
 LMM fixed-effect profiles re-optimize covariance parameters, remaining fixed
 coefficients, and residual scale at each constrained value. They use maximum
@@ -873,7 +874,7 @@ joint_profile = mlm.slice2D(
 **Returns:** `Profile2DResult` with a `plot()` method and `profile_covariance`
 metadata identifying the calculation used.
 
-## Convergence Checking
+## Convergence checking
 
 ### checkConv
 
@@ -907,9 +908,9 @@ if mlm.convergence_ok(model):
 
 **Returns:** Boolean
 
-## Usage Examples
+## Usage examples
 
-### Likelihood Ratio Test
+### Likelihood ratio test
 
 ```python
 import mixedlm as mlm
@@ -934,7 +935,7 @@ result = mlm.anova_type3(cake_model)
 print(result)
 ```
 
-### P-values with Degrees of Freedom
+### P-values with degrees of freedom
 
 ```python
 model = mlm.lmer("Reaction ~ Days + (Days | Subject)", data)
@@ -951,7 +952,7 @@ df_kr = mlm.kenward_roger_df(model)
 pvals = mlm.pvalues_with_ddf(model)
 ```
 
-### Estimated Marginal Means
+### Estimated marginal means
 
 ```python
 # Marginal means for each recipe
@@ -962,7 +963,7 @@ print(em)
 print(em.pairs())
 ```
 
-### Bootstrap Confidence Intervals
+### Bootstrap confidence intervals
 
 ```python
 model = mlm.lmer("Reaction ~ Days + (Days | Subject)", data)
@@ -975,7 +976,7 @@ ci = mlm.bootCI(boot, component="all")
 print(ci)
 ```
 
-### Profile Likelihood
+### Profile likelihood
 
 ```python
 model = mlm.lmer("Reaction ~ Days + (Days | Subject)", data)
@@ -993,7 +994,7 @@ ci = confint_profile(profiles)
 print(ci)
 ```
 
-### 2D Profile
+### 2D profile
 
 ```python
 # Examine relationship between two parameters
@@ -1001,7 +1002,7 @@ profile_2d = mlm.slice2D(model, "(Intercept)", "Days", n_points=20)
 profile_2d.plot()
 ```
 
-### Check Convergence
+### Check convergence
 
 ```python
 conv = mlm.checkConv(model)

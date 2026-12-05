@@ -1,10 +1,10 @@
-# Estimation Methods
+# Estimation methods
 
 This page explains the statistical methods used to estimate mixed model parameters.
 
-## Linear Mixed Models
+## Linear mixed models
 
-### The Model
+### The model
 
 A linear mixed model has the form:
 
@@ -21,7 +21,7 @@ where:
 - \(\mathbf{b} \sim N(\mathbf{0}, \boldsymbol{\Sigma})\) is the \(q \times 1\) random effects vector
 - \(\boldsymbol{\epsilon} \sim N(\mathbf{0}, \sigma^2\mathbf{I})\) is the residual error
 
-### Maximum Likelihood (ML)
+### Maximum likelihood (ML)
 
 ML estimation maximizes the marginal likelihood:
 
@@ -46,7 +46,7 @@ where \(\mathbf{V} = \mathbf{Z}\boldsymbol{\Sigma}\mathbf{Z}^T + \sigma^2\mathbf
 
 - Variance components are biased downward, especially in small samples
 
-### Restricted Maximum Likelihood (REML)
+### Restricted maximum likelihood (REML)
 
 REML addresses the bias in variance estimation by maximizing a modified likelihood that doesn't depend on fixed effects:
 
@@ -65,7 +65,7 @@ This is equivalent to ML estimation on residuals after removing the fixed effect
 
 - Cannot compare models with different fixed effects using likelihood ratio tests
 
-### When to Use Each
+### When to use each
 
 | Situation | Method |
 |-----------|--------|
@@ -86,7 +86,7 @@ model_reml = mlm.lmer("Reaction ~ Days + (Days | Subject)", data, REML=True)
 model_ml = mlm.lmer("Reaction ~ Days + (Days | Subject)", data, REML=False)
 ```
 
-### Profiled Deviance
+### Profiled deviance
 
 mixedlm uses a profiled deviance approach for optimization efficiency. Given variance parameters \(\boldsymbol{\theta}\), the optimal \(\boldsymbol{\beta}\) and \(\sigma^2\) have closed-form solutions:
 
@@ -94,7 +94,7 @@ mixedlm uses a profiled deviance approach for optimization efficiency. Given var
 \hat{\boldsymbol{\beta}}(\boldsymbol{\theta}) = (\mathbf{X}^T\mathbf{V}^{-1}\mathbf{X})^{-1}\mathbf{X}^T\mathbf{V}^{-1}\mathbf{y}
 \]
 
-The optimization is then over just the variance parameters \(\boldsymbol{\theta}\), reducing dimensionality.
+Optimization then runs only over the variance parameters \(\boldsymbol{\theta}\), which lowers the dimension of the search.
 
 For a fixed design and prior weights, the native evaluator prepares
 \(\mathbf{X}^T\mathbf{W}\mathbf{X}\),
@@ -122,7 +122,7 @@ The native evaluator also returns exact gradients of the profiled deviance with
 respect to the covariance parameters, at a small multiple of the cost of a
 deviance evaluation, including for nested and crossed designs. The default
 `lmer()` optimizer, `"auto"`, runs L-BFGS-B on these gradients and falls back to
-COBYQA when that fit does not settle (see [Default Optimizers](#default-optimizers)).
+COBYQA when that fit does not settle (see [default optimizers](#default-optimizers)).
 
 Explicitly chosen gradient-based optimizers use finite differences unless the
 control enables exact gradients:
@@ -189,9 +189,9 @@ Fixed-effects-only responses return an empty gradient. Invalid parameters or
 nonpositive REML residual degrees of freedom raise `ValueError`; numerical
 factorization failures return the existing `1e10` penalty and a zero gradient.
 
-## Generalized Linear Mixed Models
+## Generalized linear mixed models
 
-### The Model
+### The model
 
 GLMMs extend LMMs to non-Gaussian responses:
 
@@ -201,7 +201,7 @@ g(E[y_{ij} | \mathbf{b}_j]) = \mathbf{x}_{ij}^T\boldsymbol{\beta} + \mathbf{z}_{
 
 where \(g(\cdot)\) is the link function and \(y_{ij}\) follows an exponential family distribution.
 
-### The Integration Problem
+### The integration problem
 
 Unlike LMMs, the marginal likelihood for GLMMs doesn't have a closed form:
 
@@ -211,7 +211,7 @@ L(\boldsymbol{\beta}, \boldsymbol{\theta} | \mathbf{y}) = \int \prod_i p(y_i | \
 
 This integral is typically high-dimensional and must be approximated.
 
-### Laplace Approximation
+### Laplace approximation
 
 The Laplace approximation replaces the integrand with a Gaussian approximation around its mode:
 
@@ -248,7 +248,7 @@ model = mlm.glmer(
 )
 ```
 
-### Adaptive Gauss-Hermite Quadrature
+### Adaptive Gauss-Hermite quadrature
 
 For more accuracy, use numerical integration with Gauss-Hermite quadrature:
 
@@ -256,7 +256,7 @@ For more accuracy, use numerical integration with Gauss-Hermite quadrature:
 \int e^{f(b)} db \approx \sum_{k=1}^{K} w_k e^{f(a_k)}
 \]
 
-**Adaptive** quadrature centers the quadrature points at the mode and scales by the curvature, improving accuracy.
+Adaptive quadrature centers the quadrature points at the mode and scales them by the local curvature.
 
 **Trade-offs:**
 
@@ -277,8 +277,8 @@ model = mlm.glmer(
 )
 ```
 
-**Limitation:** AGQ is available for one grouping factor with one random-effect
-coefficient per group: a random intercept or a scalar random slope.
+AGQ supports only one grouping factor with one random-effect coefficient per
+group, such as a random intercept or a scalar random slope.
 
 #### Quadrature computation
 
@@ -303,7 +303,7 @@ positive integers. Public rule arrays are writable and independent of later call
 Python helpers and fitting share stable Hermite rule generation, including high
 orders where polynomial-based construction can overflow.
 
-### PIRLS Algorithm
+### PIRLS algorithm
 
 For fitting GLMMs, mixedlm uses Penalized Iteratively Reweighted Least Squares (PIRLS):
 
@@ -415,9 +415,9 @@ inner solve cannot report convergence. Quadrature nodes outside the valid domain
 contribute zero likelihood. Numerically saturated probabilities for unrestricted
 logit and similar links retain the existing stable mean clamping.
 
-## Nonlinear Mixed Models
+## Nonlinear mixed models
 
-### The Model
+### The model
 
 NLMMs use a nonlinear function of parameters:
 
@@ -427,7 +427,7 @@ y_{ij} = f(\mathbf{x}_{ij}, \boldsymbol{\phi}_j) + \epsilon_{ij}
 
 where \(\boldsymbol{\phi}_j = \boldsymbol{\beta} + \mathbf{b}_j\) are group-specific parameters.
 
-### Estimation Approach
+### Estimation approach
 
 `nlmer()` minimizes the approximate marginal deviance over the fixed effects
 and random-effect covariance parameters. At each trial point it estimates the
@@ -447,14 +447,14 @@ The standalone `pnls_step()` and `nlmm_deviance()` functions estimate the fixed
 and random parameters together for a supplied covariance. Their convergence
 check includes the proposed changes in both sets of parameters.
 
-## EM-REML Initialization
+## EM-REML initialization
 
-### The Algorithm
+### The algorithm
 
-The EM-REML (Expectation-Maximization Restricted Maximum Likelihood) algorithm provides a robust alternative for initializing variance components before switching to direct optimization. It alternates between:
+The EM-REML (Expectation-Maximization Restricted Maximum Likelihood) algorithm initializes variance components before direct optimization. It alternates between:
 
-1. **E-step:** Compute conditional expectations of random effects given current variance parameters
-2. **M-step:** Update each random effect structure's covariance matrix and the residual variance
+1. **E-step.** Compute conditional expectations of random effects given current variance parameters.
+2. **M-step.** Update each random effect structure's covariance matrix and the residual variance.
 
 The E-step solves a joint linear system for fixed effects \(\hat{\boldsymbol{\beta}}\) and BLUPs \(\hat{\mathbf{b}}\), and extracts the within-group posterior covariances from the same factorization. The residual variance update includes uncertainty in both fixed and random effects. The M-step updates each structure's covariance:
 
@@ -462,9 +462,9 @@ The E-step solves a joint linear system for fixed effects \(\hat{\boldsymbol{\be
 \hat{\boldsymbol{\Sigma}}_k = \frac{1}{n_k}\sum_{i=1}^{n_k}\left(\hat{\mathbf{b}}_{ki}\hat{\mathbf{b}}_{ki}^T + \text{Var}(\mathbf{b}_{ki} | \mathbf{y})\right)
 \]
 
-### When to Use EM-REML
+### When to use EM-REML
 
-EM-REML is useful when direct optimization converges to boundary solutions (zero variance components) or fails to converge entirely. It tends to find interior solutions because it updates variances as averages of squared effects plus uncertainty, which naturally stay positive.
+Use EM-REML when direct optimization converges to zero variance components or fails to converge. Each M-step updates variances as averages of squared effects plus conditional variance, keeping estimates positive.
 
 Enable EM-REML initialization via the `em_init` control parameter:
 
@@ -482,7 +482,7 @@ model = mlm.glmer(
 )
 ```
 
-### Supported Models
+### Supported models
 
 EM-REML supports:
 
@@ -504,28 +504,28 @@ EM-REML supports:
 
 ## Optimization
 
-### Available Optimizers
+### Available optimizers
 
 mixedlm supports multiple optimization algorithms:
 
 **Always available (SciPy):**
 
-- `COBYQA` - Derivative-free constrained optimization
-- `L-BFGS-B` - Quasi-Newton with bounds
-- `BFGS` - Quasi-Newton
-- `Nelder-Mead` - Simplex method
-- `Powell` - Direction set method
-- `trust-constr` - Trust region with constraints
-- `SLSQP` - Sequential least squares
-- `TNC` - Truncated Newton
-- `COBYLA` - Constrained optimization by linear approximation
+- `COBYQA`: Derivative-free constrained optimization
+- `L-BFGS-B`: Quasi-Newton with bounds
+- `BFGS`: Quasi-Newton
+- `Nelder-Mead`: Simplex method
+- `Powell`: Direction set method
+- `trust-constr`: Trust region with constraints
+- `SLSQP`: Sequential least squares
+- `TNC`: Truncated Newton
+- `COBYLA`: Constrained optimization by linear approximation
 
 **Optional (requires the `optimizers` extra, which installs nlopt):**
 
-- `nloptwrap_BOBYQA` - Bound-constrained quadratic approximation
-- `nloptwrap_NEWUOA` - Derivative-free unconstrained
-- `nloptwrap_PRAXIS` - Principal axis
-- `nloptwrap_SBPLX` - Subplex algorithm
+- `nloptwrap_BOBYQA`: Bound-constrained quadratic approximation
+- `nloptwrap_NEWUOA`: Derivative-free unconstrained
+- `nloptwrap_PRAXIS`: Principal axis
+- `nloptwrap_SBPLX`: Subplex algorithm
 - `nloptwrap_COBYLA` and `nloptwrap_NELDERMEAD`
 
 NLopt optimizers stop on an absolute change in deviance (the control's `ftol`),
@@ -536,7 +536,7 @@ best confirmed with `allFit()`.
 
 `mixedlm.estimation.available_optimizers()` lists the installed choices.
 
-### Default Optimizers
+### Default optimizers
 
 `lmer()` uses `"auto"` by default. It runs L-BFGS-B on the exact native
 gradient with tight tolerances. When that fit does not converge, ends with a
@@ -551,7 +551,7 @@ COBYQA alone. `result.optimizer` records which method produced the estimates.
 
 `glmer()` uses COBYQA, and `"auto"` is not available for generalized models.
 
-### Choosing an Optimizer
+### Choosing an optimizer
 
 ```python
 # Use a specific optimizer
@@ -566,7 +566,7 @@ results = model.allFit(data)
 print(results.summary)
 ```
 
-### Convergence Criteria
+### Convergence criteria
 
 The optimizer stops when:
 
@@ -582,7 +582,7 @@ control = mlm.LmerControl(
 )
 ```
 
-## Numerical Stability
+## Numerical stability
 
 ### Parameterization
 
@@ -594,19 +594,19 @@ mixedlm uses a relative covariance factor parameterization (\(\boldsymbol{\theta
 
 where \(\boldsymbol{\theta}\) contains the elements of \(\mathbf{\Lambda}\). This:
 
-- Ensures positive semidefinite covariance matrices
+- Produces positive semidefinite covariance matrices
 - Improves optimization stability
 - Allows variance to approach zero smoothly
 
-### Sparse Matrix Methods
+### Sparse matrix methods
 
-For models with many groups, mixedlm uses sparse matrix operations to efficiently compute:
+For models with many groups, mixedlm uses sparse matrix operations to compute:
 
 - Weighted products \(\mathbf{Z}^T\mathbf{W}\mathbf{Z}\)
 - Factorizations of the random-effect precision system
 - Linear system solutions
 
-This enables fitting models with thousands of groups.
+Models with thousands of groups fit without forming dense \(q \times q\) matrices.
 
 The Python ML/REML evaluator also keeps large random-effect systems sparse and
 supports observation weights, offsets, and unstructured, independent,

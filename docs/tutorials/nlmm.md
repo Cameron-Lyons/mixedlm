@@ -1,8 +1,8 @@
-# Nonlinear Mixed Models
+# Nonlinear mixed models
 
 This tutorial covers nonlinear mixed models (NLMMs) for data that follows a nonlinear relationship.
 
-## When to Use NLMMs
+## When to use NLMMs
 
 Use nonlinear mixed models when:
 
@@ -18,11 +18,11 @@ Common applications:
 - Dose-response curves
 - Enzyme kinetics (Michaelis-Menten)
 
-## Self-Starting Models
+## Self-starting models
 
-mixedlm provides self-starting nonlinear models that automatically compute starting values.
+mixedlm includes self-starting nonlinear models that compute starting values from the data.
 
-### Available Models
+### Available models
 
 | Model | Function | Description |
 |-------|----------|-------------|
@@ -36,7 +36,7 @@ mixedlm provides self-starting nonlinear models that automatically compute start
 Each model is a class. Pass an instance to `nlmer()` with the names of the
 predictor, response, and grouping columns.
 
-## Example Data
+## Example data
 
 The examples below use simulated logistic growth curves for 20 subjects whose
 asymptotes vary around 100:
@@ -62,7 +62,7 @@ data = pd.DataFrame({
 })
 ```
 
-## Logistic Growth
+## Logistic growth
 
 For S-shaped growth curves:
 
@@ -84,7 +84,7 @@ Parameters:
 - `xmid`: x-value at inflection point (50% of Asym)
 - `scal`: Scale parameter (steepness)
 
-### Interpreting Results
+### Interpreting results
 
 ```python
 # Fixed effects: population-level parameters
@@ -100,7 +100,7 @@ model.VarCorr()
 
 Subjects with a positive `Asym` deviation level off above the population asymptote.
 
-## Asymptotic Regression
+## Asymptotic regression
 
 For growth or decay towards an asymptote:
 
@@ -119,7 +119,7 @@ Parameters:
 - `R0`: Response at time 0
 - `lrc`: Log of the rate constant
 
-## Michaelis-Menten Kinetics
+## Michaelis-Menten kinetics
 
 For enzyme kinetics and saturation curves:
 
@@ -137,16 +137,16 @@ Parameters:
 - `Vm`: Maximum velocity (saturation level)
 - `K`: Michaelis constant (concentration at half-max velocity)
 
-## Specifying Random Effects
+## Specifying random effects
 
 `random_params` lists the parameters that vary by group, by name or index. It
 defaults to all parameters.
 
-### Random Effect on One Parameter
+### Random effect on one parameter
 
-Most common: a random asymptote, as in the fit above.
+The most common choice is a random asymptote, as in the fit above.
 
-### Random Effects on Multiple Parameters
+### Random effects on multiple parameters
 
 ```python
 model_2re = mlm.nlmer(
@@ -162,11 +162,11 @@ print(model_2re.VarCorr())
 
 This allows both the asymptote and the inflection point to vary by subject.
 
-## Starting Values
+## Starting values
 
 Nonlinear optimization requires good starting values.
 
-### Using Self-Starting Functions
+### Using self-starting functions
 
 Without `start`, `nlmer()` calls the model's `get_start(x, y)` method, which
 estimates starting values from the data, in `param_names` order:
@@ -176,7 +176,7 @@ SSlogis().get_start(data["time"].to_numpy(), data["growth"].to_numpy())
 # array([107.5, 5., 2.5])
 ```
 
-### Manual Starting Values
+### Manual starting values
 
 Provide your own starting values by parameter name:
 
@@ -192,9 +192,9 @@ model = mlm.nlmer(
 )
 ```
 
-## Model Results
+## Model results
 
-### Fixed Effects
+### Fixed effects
 
 Population-level parameter estimates:
 
@@ -202,7 +202,7 @@ Population-level parameter estimates:
 model.fixef()
 ```
 
-### Random Effects
+### Random effects
 
 Group-level deviations:
 
@@ -210,7 +210,7 @@ Group-level deviations:
 model.ranef()
 ```
 
-### Variance Components
+### Variance components
 
 Random effects variance:
 
@@ -233,7 +233,7 @@ model.predict(newdata=new_data)
 model.predict(newdata=new_data, group_var="subject")
 ```
 
-## Bootstrap Inference
+## Bootstrap inference
 
 For confidence intervals on nonlinear parameters:
 
@@ -253,7 +253,7 @@ Worker processes start without forking, so run parallel bootstrap inside an
 `if __name__ == "__main__":` guard; custom model classes must be importable. See
 [parallel execution](../api/inference.md#parallel-execution).
 
-## Custom Nonlinear Functions
+## Custom nonlinear functions
 
 Define a model with parameter names, predictions, gradients, and starting values:
 
@@ -320,7 +320,7 @@ The low-level `NLMMOptimizer(..., n_jobs=2)` evaluates groups on a thread pool
 during a Python fit. The default `n_jobs=1` runs serially; threading helps only
 for expensive prediction and gradient functions and adds overhead for small models.
 
-## Convergence Issues
+## Convergence issues
 
 Both backends optimize the fixed effects and covariance parameters jointly
 in the approximate marginal likelihood. At each trial point, penalized
@@ -356,9 +356,9 @@ and bootstrap confidence intervals count refits that fail or do not converge as
 failed replicates and exclude them from their intervals. With fewer than two
 successful replicates, interval bounds and standard errors are NaN.
 
-NLMMs are particularly sensitive to:
+NLMMs are sensitive to:
 
-### Starting Values
+### Starting values
 
 Poor starting values lead to convergence failure or local optima:
 
@@ -377,14 +377,14 @@ for scale in [0.5, 1.0, 2.0]:
         break
 ```
 
-### Model Complexity
+### Model complexity
 
 Start simple and add complexity:
 
-1. First: a random effect on one parameter
-2. Then: add random effects on other parameters
+1. Start with a random effect on one parameter.
+2. Add random effects on other parameters one at a time.
 
-### Optimizer Settings
+### Optimizer settings
 
 `method` and `maxiter` control the outer likelihood optimization in `nlmer()`.
 `pnls_maxiter` and `pnls_tol` control the inner random-effect updates.
@@ -403,7 +403,7 @@ model = mlm.nlmer(
 )
 ```
 
-## Complete Example
+## Complete example
 
 ```python
 import numpy as np

@@ -63,27 +63,27 @@ extra_javascript:
 
 nav:
   - Home: index.md
-  - Getting Started:
+  - Getting started:
       - Installation: getting-started/installation.md
       - Quickstart: getting-started/quickstart.md
       - Coming from R: getting-started/coming-from-r.md
   - Tutorials:
-      - Linear Mixed Models: tutorials/linear-mixed-models.md
-      - Generalized Linear Mixed Models: tutorials/glmm.md
-      - Nonlinear Mixed Models: tutorials/nlmm.md
-      - Statistical Inference: tutorials/inference.md
-      - Power Analysis: tutorials/power-analysis.md
+      - Linear mixed models: tutorials/linear-mixed-models.md
+      - Generalized linear mixed models: tutorials/glmm.md
+      - Nonlinear mixed models: tutorials/nlmm.md
+      - Statistical inference: tutorials/inference.md
+      - Power analysis: tutorials/power-analysis.md
   - Background:
-      - Estimation Methods: background/estimation.md
-      - Degrees of Freedom: background/degrees-of-freedom.md
-      - Formula Syntax: background/formula-syntax.md
-  - API Reference:
+      - Estimation methods: background/estimation.md
+      - Degrees of freedom: background/degrees-of-freedom.md
+      - Formula syntax: background/formula-syntax.md
+  - API reference:
       - Models: api/models.md
       - Results: api/results.md
       - Inference: api/inference.md
       - Families: api/families.md
       - Diagnostics: api/diagnostics.md
-      - Power Analysis: api/power.md
+      - Power analysis: api/power.md
       - Datasets: api/datasets.md
       - Utilities: api/utilities.md
   - Changelog: changelog.md
