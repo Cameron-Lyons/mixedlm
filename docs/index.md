@@ -1,12 +1,12 @@
 # mixedlm
 
-A Python implementation of mixed-effects models inspired by R's [lme4](https://github.com/lme4/lme4) package. Features a Rust backend for performance-critical operations and native support for both **pandas** and **polars** DataFrames.
+mixedlm fits mixed-effects models in Python with an API inspired by R's [lme4](https://github.com/lme4/lme4) package. It has a Rust backend for matrix factorizations and likelihood evaluations, and accepts both pandas and polars DataFrames.
 
 ## Features
 
 --8<-- "README.md:features"
 
-## Quick Example
+## Quick example
 
 ```python
 import mixedlm as mlm
@@ -46,45 +46,48 @@ pip install mixedlm
 
 See [Installation](getting-started/installation.md) for optional dependencies and building from source.
 
-## Getting Started
+## Getting started
 
-- [Installation](getting-started/installation.md) - Install mixedlm and optional dependencies
-- [Quickstart](getting-started/quickstart.md) - Fit your first mixed model in 5 minutes
-- [Coming from R](getting-started/coming-from-r.md) - Guide for lme4 users
+- [Installation](getting-started/installation.md). Install mixedlm and optional dependencies.
+- [Quickstart](getting-started/quickstart.md). Fit your first mixed model in 5 minutes.
+- [Coming from R](getting-started/coming-from-r.md). Translation guide for lme4 users.
 
 ## Documentation
 
 ### Tutorials
+
 Step-by-step guides for common workflows:
 
-- [Linear Mixed Models](tutorials/linear-mixed-models.md) - Random intercepts, slopes, nested effects
-- [Generalized Linear Mixed Models](tutorials/glmm.md) - Binomial, Poisson, negative binomial
-- [Nonlinear Mixed Models](tutorials/nlmm.md) - Self-starting models, custom functions
-- [Statistical Inference](tutorials/inference.md) - Testing, confidence intervals, emmeans
-- [Power Analysis](tutorials/power-analysis.md) - Sample size planning with simulation
+- [Linear mixed models](tutorials/linear-mixed-models.md). Random intercepts, slopes, nested, and crossed effects.
+- [Generalized linear mixed models](tutorials/glmm.md). Binomial, Poisson, and negative binomial models.
+- [Nonlinear mixed models](tutorials/nlmm.md). Self-starting models and custom nonlinear functions.
+- [Statistical inference](tutorials/inference.md). Hypothesis testing, confidence intervals, and estimated marginal means.
+- [Power analysis](tutorials/power-analysis.md). Sample size planning with simulation.
 
 ### Background
+
 Mathematical and statistical foundations:
 
-- [Estimation Methods](background/estimation.md) - REML, ML, Laplace, adaptive quadrature
-- [Degrees of Freedom](background/degrees-of-freedom.md) - Satterthwaite vs Kenward-Roger
-- [Formula Syntax](background/formula-syntax.md) - Complete reference for random effects notation
+- [Estimation methods](background/estimation.md). REML, ML, Laplace approximation, and adaptive quadrature.
+- [Degrees of freedom](background/degrees-of-freedom.md). Satterthwaite and Kenward-Roger approximations.
+- [Formula syntax](background/formula-syntax.md). Reference for random effects notation and formula transforms.
 
-### API Reference
-Complete documentation of all functions and classes:
+### API reference
 
-- [Models](api/models.md) - `lmer`, `glmer`, `nlmer`, control classes
-- [Results](api/results.md) - Result objects and their methods
-- [Inference](api/inference.md) - Parallel execution, linear hypotheses, cross-validation, `anova`, `allFit`, `emmeans`, `bootMer`, profile likelihood
-- [Families](api/families.md) - Distribution families for GLMMs
-- [Diagnostics](api/diagnostics.md) - Dispersion, zero-inflation, influence measures, and plots
-- [Power](api/power.md) - `powerSim`, `powerCurve`, `extend`
-- [Datasets](api/datasets.md) - Built-in example datasets
-- [Utilities](api/utilities.md) - Helper functions and lme4 compatibility
+Documentation of public functions and classes:
+
+- [Models](api/models.md). `lmer`, `glmer`, `nlmer`, and control classes.
+- [Results](api/results.md). Result objects and their methods.
+- [Inference](api/inference.md). Parallel execution, linear hypotheses, cross-validation, `anova`, `allFit`, `emmeans`, `bootMer`, and profile likelihood.
+- [Families](api/families.md). Distribution families for GLMMs.
+- [Diagnostics](api/diagnostics.md). Dispersion, zero-inflation, influence measures, and plots.
+- [Power](api/power.md). `powerSim`, `powerCurve`, and `extend`.
+- [Datasets](api/datasets.md). Built-in example datasets.
+- [Utilities](api/utilities.md). Helper functions and lme4 compatibility.
 
 ## License
 
-MIT License - see [LICENSE](https://github.com/Cameron-Lyons/mixedlm/blob/main/LICENSE) for details.
+mixedlm uses the MIT License. See [LICENSE](https://github.com/Cameron-Lyons/mixedlm/blob/main/LICENSE) for details.
 
 ## Acknowledgments
 

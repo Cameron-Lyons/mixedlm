@@ -1741,9 +1741,9 @@ def set_cov_type(
         A Formula object or formula string to modify.
     cov_type : str or dict
         The covariance structure type. Can be:
-        - "us": Unstructured (default) - full covariance matrix
-        - "cs": Compound symmetry - equal correlations
-        - "ar1": Autoregressive order 1 - correlation decays with distance
+        - "us": Unstructured (default), full covariance matrix
+        - "cs": Compound symmetry, equal correlations
+        - "ar1": Autoregressive order 1, correlation decays with distance
         If a dict, keys are grouping factor names and values are cov types.
 
     Returns

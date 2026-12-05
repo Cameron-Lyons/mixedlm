@@ -1364,7 +1364,7 @@ def mkMerMod(
 
     Notes
     -----
-    This creates a shallow copy - the model matrices are shared.
+    This creates a shallow copy; the model matrices are shared.
     The new object is not a fully "fitted" model but can be used
     for computing fitted values, simulating, etc.
 

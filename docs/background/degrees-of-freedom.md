@@ -1,8 +1,8 @@
-# Degrees of Freedom
+# Degrees of freedom
 
 This page explains denominator degrees of freedom methods for inference in mixed models.
 
-## The Problem
+## The problem
 
 In ordinary linear regression, the t-statistic for testing \(\beta_j = 0\) follows a t-distribution with \(n - p\) degrees of freedom.
 
@@ -12,12 +12,12 @@ For mixed models, determining the appropriate degrees of freedom is more complex
 2. The "effective sample size" depends on the variance structure
 3. Different fixed effects may have different effective degrees of freedom
 
-## Why It Matters
+## Why it matters
 
 Using incorrect degrees of freedom leads to:
 
-- **Too few DF**: Conservative tests, inflated p-values, low power
-- **Too many DF**: Liberal tests, false positives, invalid inference
+- **Too few DF.** Conservative tests, inflated p-values, and low power.
+- **Too many DF.** Liberal tests, excess false positives, and anti-conservative inference.
 
 The problem is most severe with:
 
@@ -25,9 +25,9 @@ The problem is most severe with:
 - Complex random effects structures
 - Unbalanced designs
 
-## Available Methods
+## Available methods
 
-### Satterthwaite Approximation
+### Satterthwaite approximation
 
 The Satterthwaite method approximates the sampling distribution of \(\hat{\beta}_j / SE(\hat{\beta}_j)\) by matching moments to a t-distribution.
 
@@ -60,7 +60,7 @@ df = mlm.satterthwaite_df(model)
 - Generally accurate for balanced designs
 - May be slightly anti-conservative for very small samples
 
-### Kenward-Roger Approximation
+### Kenward-Roger approximation
 
 Kenward-Roger extends Satterthwaite by:
 
@@ -95,25 +95,25 @@ df_kr = mlm.kenward_roger_df(model)
 | Implementation | Simpler | More complex |
 | Recommendation | Default | Small samples |
 
-## When Each Method is Appropriate
+## When each method is appropriate
 
-### Use Satterthwaite When:
+### When to use Satterthwaite
 
 - You have many groups (> 50)
 - Computational speed matters
 - Design is reasonably balanced
 - This is the default for most analyses
 
-### Use Kenward-Roger When:
+### When to use Kenward-Roger
 
 - You have few groups (< 30)
 - Design is highly unbalanced
 - Maximum accuracy is needed
 - You're using REML estimation
 
-## Practical Examples
+## Practical examples
 
-### Example: Sleep Study
+### Example: sleep study
 
 ```python
 # Compare methods
@@ -124,11 +124,11 @@ print("\n=== Kenward-Roger ===")
 print(model.summary(ddf_method="Kenward-Roger"))
 ```
 
-With 18 subjects, you'll see slightly different DF values. For this moderately-sized dataset, the difference in p-values is usually small.
+With 18 subjects, the two methods produce different DF values, though the p-values are close.
 
-### Example: Small Study
+### Example: small study
 
-With very few groups, the difference is more pronounced:
+With six groups, the difference between the two methods is larger:
 
 ```python
 # Subset to 6 subjects
@@ -139,9 +139,9 @@ print("Satterthwaite DF:", mlm.satterthwaite_df(model_small))
 print("Kenward-Roger DF:", mlm.kenward_roger_df(model_small))
 ```
 
-## Understanding the Output
+## Understanding the output
 
-### Degrees of Freedom per Effect
+### Degrees of freedom per effect
 
 Different fixed effects can have different DF:
 
@@ -152,15 +152,15 @@ print(df.as_dict())
 # {'(Intercept)': 25.3, 'x1': 150.2, 'x2': 148.7}
 ```
 
-- **Intercept**: DF related to between-group variation
-- **Level-1 predictors** (varying within groups): Higher DF
-- **Level-2 predictors** (constant within groups): Lower DF
+- **Intercept.** DF reflects between-group variation.
+- **Level-1 predictors.** Predictors that vary within groups have higher DF.
+- **Level-2 predictors.** Predictors constant within groups have lower DF.
 
-### Interpreting Fractional DF
+### Interpreting fractional DF
 
 The DF can be non-integer (e.g., 17.3). This reflects the approximation matching moments of a t-distribution. Use the fractional value directly when computing p-values.
 
-## Effect on Confidence Intervals
+## Effect on confidence intervals
 
 Profile and bootstrap CIs don't use degrees of freedom approximations. Wald CIs do:
 
@@ -174,11 +174,11 @@ ci_profile = model.confint(method="profile")
 
 For small samples, profile or bootstrap CIs are preferred.
 
-## Common Issues
+## Common issues
 
-### Very Small DF
+### Very small DF
 
-If estimated DF is < 4, interpret results cautiously:
+If estimated DF is below 4, treat the t-test p-values with caution:
 
 ```python
 df = mlm.satterthwaite_df(model)
@@ -187,15 +187,15 @@ for term, d in df.as_dict().items():
         print(f"Warning: {term} has only {d:.1f} DF")
 ```
 
-### DF Larger Than Expected
+### DF larger than expected
 
-Very large DF (approaching n) might indicate:
+DF approaching \(n\) may indicate:
 
 - Random effects variance near zero
 - Predictor varies mostly within groups
 - Model may be over-parameterized
 
-### Negative or Undefined DF
+### Negative or undefined DF
 
 Can occur with:
 

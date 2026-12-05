@@ -7,27 +7,27 @@
 [![Docs](https://readthedocs.org/projects/mixedlm/badge/?version=latest)](https://mixedlm.readthedocs.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A Python implementation of mixed-effects models inspired by R's [lme4](https://github.com/lme4/lme4) package. Features a Rust backend for performance-critical operations and native support for both **pandas** and **polars** DataFrames.
+mixedlm fits mixed-effects models in Python with an API inspired by R's [lme4](https://github.com/lme4/lme4) package. It has a Rust backend for matrix factorizations and likelihood evaluations, and accepts both pandas and polars DataFrames.
 
 **[Documentation](https://mixedlm.readthedocs.io/)** | **[PyPI](https://pypi.org/project/mixedlm/)** | **[Changelog](https://github.com/Cameron-Lyons/mixedlm/blob/main/CHANGELOG.md)**
 
 ## Features
 
 <!-- --8<-- [start:features] -->
-- **Linear Mixed Models (LMM)** via `lmer()` - REML and ML estimation
-- **Generalized Linear Mixed Models (GLMM)** via `glmer()` - Laplace approximation and adaptive Gauss-Hermite quadrature
-- **Nonlinear Mixed Models (NLMM)** via `nlmer()` - Self-starting models (SSasymp, SSlogis, SSmicmen, and more) and custom nonlinear functions
-- **Formula interface** - lme4-style formulas with random effects syntax, transforms such as `log(x)`, `scale(x)`, `poly(x, 2)` and `factor(x)`, `offset()` terms, and `cbind()` binomial responses
-- **Tidy reporting** - Analysis-ready coefficient, random-effect, and model-fit tables
-- **Inference tools** - Linear hypotheses, profile likelihood, bootstrap, confidence intervals for fixed effects and variance components (lme4's `.sig01`, ..., `.sigma`), Satterthwaite/Kenward-Roger degrees of freedom
-- **Model comparison** - ANOVA (including Type III), drop1, allFit
-- **Model selection** - AIC/AICc/BIC rankings, normalized weights, and evidence sets
-- **Model validation** - Case-level, whole-group, and custom-partition cross-validation with weighted scoring and leakage checks
-- **Prediction uncertainty** - Conditional LMM and GLMM mean intervals with joint fixed/random-effect covariance and prior variance for new groups
-- **Simulation and power analysis** - `simulate(newdata=, newparams=)` for planned designs, and powerSim, powerCurve for sample size planning
-- **Diagnostics** - Dispersion and zero-inflation checks, influence measures, Cook's distance, leverage, VIF/GVIF, condition indices
-- **Fit metrics** - Nakagawa marginal/conditional R² and adjusted/unadjusted ICC
-- **Fast startup** - Public objects are loaded on demand, so lightweight imports avoid the modeling stack
+- **Linear mixed models (LMM).** Fit with `lmer()` using REML or ML estimation.
+- **Generalized linear mixed models (GLMM).** Fit with `glmer()` using Laplace approximation or adaptive Gauss-Hermite quadrature.
+- **Nonlinear mixed models (NLMM).** Fit with `nlmer()` using built-in self-starting models (`SSasymp`, `SSlogis`, `SSmicmen`, and others) or custom nonlinear functions.
+- **Formula interface.** Supports lme4-style random-effects syntax, transforms such as `log(x)`, `scale(x)`, `poly(x, 2)`, and `factor(x)`, `offset()` terms, and `cbind()` binomial responses.
+- **Tidy reporting.** Exports coefficient, random-effect, and model-fit tables as pandas DataFrames.
+- **Inference tools.** Linear hypotheses, profile likelihood, bootstrap, confidence intervals for fixed effects and variance components (lme4's `.sig01`, ..., `.sigma`), and Satterthwaite and Kenward-Roger degrees of freedom.
+- **Model comparison.** ANOVA (including Type III), `drop1()`, and `allFit()`.
+- **Model selection.** AIC, AICc, and BIC rankings, normalized weights, and evidence sets.
+- **Model validation.** Case-level, whole-group, and custom-partition cross-validation with weighted scoring and leakage checks.
+- **Prediction uncertainty.** Conditional LMM and GLMM mean intervals with joint fixed- and random-effect covariance, plus prior variance for new groups.
+- **Simulation and power analysis.** `simulate(newdata=, newparams=)` for planned designs, plus `powerSim()` and `powerCurve()` for sample size planning.
+- **Diagnostics.** Dispersion and zero-inflation checks, influence measures, Cook's distance, leverage, VIF and GVIF, and condition indices.
+- **Fit metrics.** Nakagawa marginal and conditional R² and adjusted and unadjusted ICC.
+- **Fast startup.** Public objects load on demand, so lightweight imports avoid loading the modeling stack.
 <!-- --8<-- [end:features] -->
 
 ## Installation
@@ -42,7 +42,7 @@ Optional extras add polars input (`mixedlm[polars]`), plotting with matplotlib
 source requires a Rust toolchain; see the
 [installation guide](https://mixedlm.readthedocs.io/en/latest/getting-started/installation/).
 
-## Quick Start
+## Quick start
 
 ```python
 import mixedlm as mlm

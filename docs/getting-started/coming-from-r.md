@@ -1,10 +1,10 @@
 # Coming from R
 
-This guide helps lme4 users transition to mixedlm. The API is designed to be as similar as possible.
+This guide maps common lme4 calls to their mixedlm equivalents.
 
-## Side-by-Side Comparison
+## Side-by-side comparison
 
-### Basic Model Fitting
+### Basic model fitting
 
 === "R (lme4)"
 
@@ -35,7 +35,7 @@ This guide helps lme4 users transition to mixedlm. The API is designed to be as 
                    cbpp, family=mlm.families.Binomial())
     ```
 
-### Extracting Results
+### Extracting results
 
 === "R (lme4)"
 
@@ -65,7 +65,7 @@ This guide helps lme4 users transition to mixedlm. The API is designed to be as 
     m.residuals()   # Residuals
     ```
 
-### Model Comparison
+### Model comparison
 
 === "R (lme4)"
 
@@ -83,7 +83,7 @@ This guide helps lme4 users transition to mixedlm. The API is designed to be as 
     mlm.anova(m1, m2)
     ```
 
-### Confidence Intervals
+### Confidence intervals
 
 === "R (lme4)"
 
@@ -124,7 +124,7 @@ This guide helps lme4 users transition to mixedlm. The API is designed to be as 
     m.summary(ddf_method="Kenward-Roger")
     ```
 
-### Estimated Marginal Means
+### Estimated marginal means
 
 === "R (emmeans)"
 
@@ -142,7 +142,7 @@ This guide helps lme4 users transition to mixedlm. The API is designed to be as 
     em.pairs()
     ```
 
-### Power Analysis
+### Power analysis
 
 === "R (simr)"
 
@@ -161,9 +161,9 @@ This guide helps lme4 users transition to mixedlm. The API is designed to be as 
     mlm.extend(m, along="Subject", n=30)
     ```
 
-## Key Differences
+## Key differences
 
-### Formula Syntax
+### Formula syntax
 
 The formula syntax is identical:
 
@@ -175,7 +175,7 @@ The formula syntax is identical:
 | `(1 \| a/b)` | Nested random effects |
 | `(1 \| a) + (1 \| b)` | Crossed random effects |
 
-### GLMM Binomial Syntax
+### GLMM binomial syntax
 
 R's `cbind(successes, failures)` responses work unchanged, and mixedlm also
 accepts `successes / trials` when a column holds the number of trials:
@@ -185,18 +185,18 @@ mlm.glmer("cbind(successes, failures) ~ x + (1 | g)", data, family=mlm.families.
 mlm.glmer("successes / total ~ x + (1 | g)", data, family=mlm.families.Binomial())
 ```
 
-### Transformations and Offsets
+### Transformations and offsets
 
 Formula transforms work as in R: `log(x)`, `scale(x)`, `poly(x, 2)`,
 `factor(x)`, `relevel(x, ref = "B")`, `I(x^2)`, crossing such as `(a + b)^2`,
 nesting such as `a/b`, and `offset(log(exposure))`. Predictions on new data
 reuse the fitted centering, scaling, polynomial basis and levels, as R's
 `predict()` does. In R, `x^2` silently means `x`; mixedlm raises an error and
-asks for `I(x^2)`. See [Formula Syntax](../background/formula-syntax.md#transformations).
+asks for `I(x^2)`. See [formula syntax](../background/formula-syntax.md#transformations).
 
-### Family Objects
+### Family objects
 
-R families are functions, mixedlm families are classes:
+R families are functions; mixedlm families are classes:
 
 ```r
 # R
@@ -208,7 +208,7 @@ glmer(..., family = binomial(link = "logit"))
 mlm.glmer(..., family=mlm.families.Binomial(link="logit"))
 ```
 
-### DataFrame Backend
+### DataFrame backend
 
 R uses data.frame. mixedlm works with both pandas and polars:
 
@@ -224,7 +224,7 @@ df = pl.DataFrame(...)
 mlm.lmer("y ~ x + (1 | g)", df)
 ```
 
-### Control Objects
+### Control objects
 
 Control arguments are similar:
 
@@ -247,7 +247,7 @@ as `"nloptwrap_BOBYQA"`, `"nloptwrap_NELDERMEAD"`, and similar names with the
 `optimizers` extra; like lme4's `nloptwrap`, they stop on an absolute change in
 deviance. See [LmerControl](../api/models.md#lmercontrol).
 
-### Parallel Computation
+### Parallel computation
 
 Where lme4 and its companions take `parallel=` or `ncpus=` arguments, mixedlm
 functions such as `bootMer()`, `drop1()`, `allFit()`, `profile()`, and
@@ -256,16 +256,16 @@ CPUs. Workers start without forking the Python process, so scripts must call
 these functions under an `if __name__ == "__main__":` guard. See
 [parallel execution](../api/inference.md#parallel-execution).
 
-### Diagnostic Plots
+### Diagnostic plots
 
-For a fitted linear or generalized model, the Python equivalent of R’s `plot(m)`
+For a fitted linear or generalized model, the Python equivalent of R's `plot(m)`
 is `m.plot()`. Use `m.plot(which=[1, 2])` for residuals versus fitted values and
-the normal Q–Q plot. Install the `plots` extra to enable plotting.
+the normal Q-Q plot. Install the `plots` extra to enable plotting.
 
-## Getting Help
+## Getting help
 
 If you're stuck translating R code:
 
-1. Check the [API Reference](../api/models.md) for function signatures
-2. Most lme4 methods have direct equivalents as result methods
-3. Check [Formula Syntax](../background/formula-syntax.md) for random effects notation
+1. Check the [API reference](../api/models.md) for function signatures.
+2. Most lme4 functions have direct equivalents as methods on result objects.
+3. Check [formula syntax](../background/formula-syntax.md) for random effects notation.

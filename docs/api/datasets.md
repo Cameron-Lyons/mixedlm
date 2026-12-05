@@ -7,7 +7,7 @@ source file checksums, and CSV checksums are recorded in the bundled
 `mixedlm/datasets/data/provenance.json`. Upstream dataset attribution and license
 information accompany the assets in `data/README.md` and `data/LICENSE`.
 
-## Dataset Loaders
+## Dataset loaders
 
 All loaders return independent pandas DataFrames. Modifying a loaded table does
 not affect later calls. R factor labels are represented as ordinary Python
@@ -24,7 +24,7 @@ data = mlm.load_sleepstudy()
 ```
 
 **Description:** Reaction times for 18 participants in the group restricted to
-3 hours in bed. Days 0–1 are adaptation and training, day 2 is baseline, and sleep
+3 hours in bed. Days 0 and 1 are adaptation and training, day 2 is baseline, and sleep
 restriction starts after day 2. The table contains the first ten study days.
 [lme4 study documentation](https://lme4.github.io/lme4/reference/sleepstudy.html)
 
@@ -222,7 +222,7 @@ data = mlm.load_insteval()
 **Size:** 73,421 original observations, 2,972 students and 1,128 instructors.
 For a smaller example, select rows explicitly with `mlm.load_insteval().head(1000)`.
 Student age labels are semesters 2, 4, 6, and 8; lecture age labels are semesters
-1–6. [lme4 dataset documentation](https://lme4.github.io/lme4/reference/InstEval.html)
+1 to 6. [lme4 dataset documentation](https://lme4.github.io/lme4/reference/InstEval.html)
 
 **Example usage:**
 
@@ -341,9 +341,9 @@ model = mlm.glmer(
 )
 ```
 
-## Common Patterns
+## Common patterns
 
-### Loading Datasets
+### Loading datasets
 
 ```python
 import mixedlm as mlm
@@ -354,7 +354,7 @@ cbpp = mlm.load_cbpp()
 cake = mlm.load_cake()
 ```
 
-### Dataset Information
+### Dataset information
 
 ```python
 data = mlm.load_sleepstudy()

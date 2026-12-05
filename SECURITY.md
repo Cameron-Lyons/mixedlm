@@ -1,13 +1,13 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.2.x   | :white_check_mark: |
-| < 1.2   | :x:                |
+| Version | Supported |
+| ------- | --------- |
+| 1.2.x   | Yes       |
+| < 1.2   | No        |
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
 If you discover a security vulnerability in mixedlm, please report it privately through
 [GitHub's vulnerability reporting form](https://github.com/Cameron-Lyons/mixedlm/security/advisories/new)
@@ -22,14 +22,14 @@ When reporting a vulnerability, please include:
 
 We will acknowledge receipt within 48 hours and provide a detailed response within 7 days, including an assessment of the vulnerability and planned remediation steps.
 
-## Security Measures
+## Security measures
 
-This project implements the following security measures:
+This project runs the following security checks:
 
-- **Dependency Scanning**: pip-audit checks the locked Python runtime dependencies, including optional extras, and cargo-audit checks both Rust lockfiles
-- **Security Linting**: Bandit scans the Python sources
-- **Dependency Review**: Pull requests that add dependencies with high-severity advisories or disallowed licenses fail review
-- **Code Analysis**: CodeQL analyzes the workflows, Python, and Rust code on pull requests, pushes to `main`, and weekly
-- **Dependabot**: Weekly update pull requests for `uv.lock`, the Cargo lockfiles, and GitHub Actions
+- **Dependency scanning.** pip-audit checks the locked Python runtime dependencies, including optional extras, and cargo-audit checks both Rust lockfiles.
+- **Security linting.** Bandit scans the Python sources.
+- **Dependency review.** Pull requests that add dependencies with high-severity advisories or disallowed licenses fail review.
+- **Code analysis.** CodeQL analyzes the workflows, Python, and Rust code on pull requests, pushes to `main`, and weekly.
+- **Dependabot.** Weekly update pull requests update `uv.lock`, the Cargo lockfiles, and GitHub Actions.
 
 The scans, linting, and dependency review run in every pull request's required CI checks, and the Security workflow repeats the scans weekly. GitHub Actions are referenced by version tags rather than commit SHAs, and Dependabot updates them.
