@@ -22,7 +22,6 @@ def micmen_arguments():
         "phi": np.array([2.0, 1.2]),
         "b": np.zeros((3, 1)),
         "random_params": [0],
-        "sigma": 0.3,
     }
 
 
@@ -65,7 +64,7 @@ def test_objective_releases_interpreter_lock_and_snapshots_inputs():
         def call():
             # A tolerance below rounding error runs every PNLS iteration.
             return _rust.nlmm_deviance_with_status(
-                theta, y, x, groups, "ssasymp", phi, b, [0], 0.3, weights,
+                theta, y, x, groups, "ssasymp", phi, b, [0], weights,
                 maxiter=100, tol=1e-300,
             )
 

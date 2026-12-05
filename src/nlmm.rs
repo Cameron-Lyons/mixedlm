@@ -994,7 +994,6 @@ fn estimates_to_numpy(
     phi,
     b,
     random_params,
-    sigma,
     weights=None,
     maxiter=PNLS_MAX_ITER,
     tol=PNLS_TOLERANCE,
@@ -1012,7 +1011,6 @@ pub fn nlmm_deviance_with_status<'py>(
     phi: numpy::PyArrayLike1<'py, f64>,
     b: numpy::PyArrayLike2<'py, f64>,
     random_params: Vec<usize>,
-    sigma: f64,
     weights: Option<numpy::PyArrayLike1<'py, f64>>,
     maxiter: usize,
     tol: f64,
@@ -1026,8 +1024,6 @@ pub fn nlmm_deviance_with_status<'py>(
 )> {
     validate_pnls_controls(maxiter, tol).map_err(PyValueError::new_err)?;
     let model = NlmeModel::from_name(model_name)?;
-    // PNLS estimates the residual scale itself; `sigma` is kept for compatibility.
-    let _ = sigma;
     let inputs = NlmmInputs::new(y, x, groups, phi, b, theta, weights)?;
     let (deviance, phi, b, sigma, converged) = py.detach(|| {
         let (data, psi_factor) = inputs.prepare(model, &random_params)?;

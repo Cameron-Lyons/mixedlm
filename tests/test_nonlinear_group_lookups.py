@@ -58,6 +58,7 @@ def test_pnls_uses_sorted_unique_group_labels(labels, jobs, random_params):
 def test_deviance_uses_sorted_unique_group_labels(labels, jobs, random_params):
     data = problem(random_params=random_params)
     data.pop("Psi")
+    data.pop("sigma")
     q = len(random_params)
     theta = np.eye(q)[np.tril_indices(q)]
     expected = nlmm.nlmm_deviance(theta, **data)

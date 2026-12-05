@@ -1,3 +1,4 @@
+import warnings
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -22,7 +23,6 @@ def problem():
         phi=np.array([2.0, 1.2]),
         b=np.array([[-0.1], [0.0], [0.1]]),
         random_params=[0],
-        sigma=0.3,
         weights=np.linspace(0.5, 2.0, len(x)),
     )
 
@@ -92,6 +92,29 @@ def test_legacy_deviance_returns_the_same_values_without_status(backend):
         np.testing.assert_array_equal(value, reference)
 
 
+@pytest.mark.parametrize("entry", ["deviance", "status"])
+def test_ignored_sigma_argument_is_deprecated(entry):
+    data = problem()
+    theta = np.array([0.4])
+    function = nlmm.nlmm_deviance if entry == "deviance" else nlmm.nlmm_deviance_with_status
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        expected = function(theta, **data)
+    leading = [data[name] for name in ("y", "x", "groups", "model", "phi", "b", "random_params")]
+    calls = [
+        lambda: function(theta, *leading, 0.3, 1, data["weights"]),
+        lambda: function(theta, **data, sigma=0.3),
+    ]
+    for call in calls:
+        with pytest.warns(DeprecationWarning, match="sigma argument") as record:
+            actual = call()
+        # One warning, attributed to the caller rather than to a wrapper.
+        deprecations = [item for item in record if item.category is DeprecationWarning]
+        assert [item.filename for item in deprecations] == [__file__]
+        for value, reference in zip(actual, expected, strict=True):
+            np.testing.assert_array_equal(value, reference)
+
+
 def stopped_optimizer(fun, start, **kwargs):
     fun(start)
     return SimpleNamespace(x=np.asarray(start), success=True, nit=0)
@@ -150,7 +173,7 @@ def test_outer_success_requires_inner_convergence_and_final_status_is_cached(
     backend, outer_converged, inner_converged
 ):
     data = problem()
-    starts = {f"start_{name}": data.pop(name) for name in ("phi", "b", "sigma")}
+    starts = {f"start_{name}": data.pop(name) for name in ("phi", "b")}
     optimizer = nlmm.NLMMOptimizer(
         **data,
         use_rust=backend == "native",
@@ -191,12 +214,12 @@ def test_invalid_controls_fail_before_evaluation(entry, name, value):
         pytest.raises(ValueError, match=name),
     ):
         if entry == "optimizer":
-            for key in ("phi", "b", "sigma"):
+            for key in ("phi", "b"):
                 data.pop(key)
             nlmm.NLMMOptimizer(**data, **controls)
         elif entry == "pnls":
             key = "maxiter" if name == "pnls_maxiter" else "tol"
-            nlmm.pnls_step(**data, Psi=np.eye(1), **{key: value})
+            nlmm.pnls_step(**data, Psi=np.eye(1), sigma=0.3, **{key: value})
         elif entry == "native":
             nlmm._nlmm_deviance_rust_with_status(np.array([0.4]), **data, **controls)
         else:
@@ -206,9 +229,7 @@ def test_invalid_controls_fail_before_evaluation(entry, name, value):
 
 def native_status(data, **controls):
     args = (data["y"], data["x"], data["groups"], "ssmicmen", data["phi"], data["b"])
-    return _rust.nlmm_deviance_with_status(
-        np.array([0.4]), *args, [0], data["sigma"], data["weights"], **controls
-    )
+    return _rust.nlmm_deviance_with_status(np.array([0.4]), *args, [0], data["weights"], **controls)
 
 
 @pytest.mark.parametrize("tol", [0.0, -1.0, np.nan, np.inf, -np.inf])
