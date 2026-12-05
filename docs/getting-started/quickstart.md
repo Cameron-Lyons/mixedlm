@@ -2,7 +2,7 @@
 
 This guide walks through fitting your first mixed-effects model in 5 minutes.
 
-## Loading Data
+## Loading data
 
 mixedlm includes several built-in datasets from lme4:
 
@@ -25,7 +25,7 @@ print(data.head())
 
 This dataset contains reaction times measured over 10 days of sleep deprivation for 18 subjects.
 
-## Fitting a Linear Mixed Model
+## Fitting a linear mixed model
 
 Fit a model with random intercepts and slopes for each subject:
 
@@ -35,10 +35,10 @@ result = mlm.lmer("Reaction ~ Days + (Days | Subject)", data)
 
 The formula syntax follows lme4:
 
-- `Reaction ~ Days` - Fixed effect of Days on Reaction
-- `(Days | Subject)` - Random intercept and slope for each Subject, with correlation
+- `Reaction ~ Days` specifies the fixed effect of `Days` on `Reaction`.
+- `(Days | Subject)` specifies a correlated random intercept and slope for each `Subject`.
 
-## Viewing Results
+## Viewing results
 
 The `summary()` method shows fixed effects with p-values:
 
@@ -66,7 +66,7 @@ Days            10.4673      1.5458     17.00     6.771    3.26e-06 ***
 Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
-## Extracting Components
+## Extracting components
 
 ```python
 # Fixed effects coefficients
@@ -90,7 +90,7 @@ result.residuals()
 
 ## Inference
 
-### Confidence Intervals
+### Confidence intervals
 
 ```python
 # Wald intervals (fast)
@@ -103,7 +103,7 @@ result.confint(method="profile")
 result.confint(method="boot", n_boot=50, seed=42)
 ```
 
-### Model Comparison
+### Model comparison
 
 Compare nested models with likelihood ratio tests:
 
@@ -149,8 +149,8 @@ print(result_pl.fixef())
 lazy_result = mlm.lmer("Reaction ~ Days + (Days | Subject)", data_pl.lazy())
 ```
 
-## Next Steps
+## Next steps
 
-- [Linear Mixed Models Tutorial](../tutorials/linear-mixed-models.md) - Deeper dive into LMMs
-- [Formula Syntax](../background/formula-syntax.md) - Complete reference for random effects notation
-- [Coming from R](coming-from-r.md) - If you're familiar with lme4
+- [Linear mixed models tutorial](../tutorials/linear-mixed-models.md). More linear mixed model patterns, including nested and crossed effects.
+- [Formula syntax](../background/formula-syntax.md). Reference for random effects notation and formula transforms.
+- [Coming from R](coming-from-r.md). Translation guide for lme4 users.

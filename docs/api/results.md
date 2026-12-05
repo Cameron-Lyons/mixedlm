@@ -573,7 +573,7 @@ The distribution family used.
 
 The result object returned by `nlmer()`. Has similar methods to LmerResult.
 
-`vcov()` returns the conditional Gauss–Newton covariance of the fixed effects.
+`vcov()` returns the conditional Gauss-Newton covariance of the fixed effects.
 It evaluates the model gradient at each group's fitted parameters and uses the
 observation precision weights. For a rank-deficient gradient, the pseudoinverse
 gives covariance on the identifiable parameter combinations. Wald intervals
@@ -667,7 +667,7 @@ Each `VarCorrGroup` entry contains:
 - `cov`: Covariance matrix for this term
 - `corr`: Correlation matrix, or `None` for independent coefficients
 
-### String Representation
+### String representation
 
 ```python
 print(result.VarCorr())
@@ -691,9 +691,9 @@ Log-likelihood with degrees of freedom.
 - `df`: Degrees of freedom (number of parameters)
 - `nobs`: Number of observations
 
-## Usage Examples
+## Usage examples
 
-### Extracting Components
+### Extracting components
 
 ```python
 import mixedlm as mlm
@@ -740,7 +740,7 @@ pred_cond = result.predict(newdata=new_data, allow_new_levels=True)
 pred_marg = result.predict(newdata=new_data, re_form="~0")
 ```
 
-### Model Diagnostics
+### Model diagnostics
 
 ```python
 # Check for singular fit

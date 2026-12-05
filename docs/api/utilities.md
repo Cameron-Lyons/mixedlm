@@ -11,7 +11,7 @@ data = mlm.load_sleepstudy()
 model = mlm.lmer("Reaction ~ Days + (Days | Subject)", data)
 ```
 
-## lme4 Compatibility
+## lme4 compatibility
 
 Functions for compatibility with R's lme4 package.
 
@@ -189,7 +189,7 @@ indices raise `ValueError`.
 **Returns:** Array with one row per observation and one column per non-reference
 level.
 
-## Variance Transformations
+## Variance transformations
 
 Functions for converting between variance parameterizations.
 
@@ -304,7 +304,7 @@ logdet = sparse_cholesky_logdet(*parts, ordering="natural")
 `pytest tests/test_benchmark.py -k sparse_hub_ordering --benchmark-only` compares
 both orderings on a hub system whose fill depends on the ordering.
 
-## EM-REML Initialization
+## EM-REML initialization
 
 ### em_reml_simple
 
@@ -320,11 +320,11 @@ result = em_reml_simple(parsed.matrices, max_iter=100, tol=1e-5)
 
 **Parameters:**
 
-- `matrices`: `ModelMatrices` — design matrices from `lFormula()`
-- `max_iter`: int — maximum EM iterations (default 100)
-- `tol`: float — convergence tolerance for relative log-likelihood change (default 1e-4)
-- `verbose`: int — verbosity level (default 0)
-- `variance_floor`: float — minimum variance to prevent numerical issues (default 1e-8)
+- `matrices` (`ModelMatrices`): Design matrices from `lFormula()`
+- `max_iter` (`int`): Maximum EM iterations (default 100)
+- `tol` (`float`): Convergence tolerance for relative log-likelihood change (default 1e-4)
+- `verbose` (`int`): Verbosity level (default 0)
+- `variance_floor` (`float`): Minimum variance floor to prevent numerical issues (default 1e-8)
 
 **Returns:** `EMResult` with fields `theta`, `beta`, `sigma`, `converged`, `n_iter`, `final_loglik`
 
@@ -333,7 +333,7 @@ result = em_reml_simple(parsed.matrices, max_iter=100, tol=1e-5)
 !!! tip
     For most users, `em_init=True` in `LmerControl` or `GlmerControl` is the easier way to use EM-REML. The modular deviance functions also honor this control when calculating starting values. An explicit optimizer start takes precedence.
 
-## Formula Utilities
+## Formula utilities
 
 ### parse_formula
 
@@ -406,9 +406,9 @@ mlm.is_mixed_formula("y ~ x + (1 | g)")  # True
 mlm.is_mixed_formula("y ~ x")            # False
 ```
 
-## Usage Examples
+## Usage examples
 
-### Extracting Model Information
+### Extracting model information
 
 ```python
 # Residual SD
@@ -422,7 +422,7 @@ print(f"Fixed: {mlm.fixef(model)}")
 print(f"Random: {mlm.ranef(model)}")
 ```
 
-### Model Matrices
+### Model matrices
 
 ```python
 # Design matrices
@@ -436,7 +436,7 @@ theta = mlm.getME(model, "theta")
 Lambda = mlm.getME(model, "Lambda")
 ```
 
-### Adding Diagnostics to Data
+### Adding diagnostics to data
 
 ```python
 # Fortify adds fitted values and residuals
@@ -445,7 +445,7 @@ print(augmented.columns.tolist())
 # ['Reaction', 'Days', 'Subject', '.fitted', '.resid', '.fixed']
 ```
 
-### Variance Conversions
+### Variance conversions
 
 ```python
 # Standard deviations and correlation
@@ -460,7 +460,7 @@ print(cov)
 sd_back, corr_back = mlm.cov2sdcor(cov)
 ```
 
-### Formula Parsing
+### Formula parsing
 
 ```python
 formula = "y ~ x + (x | g1) + (1 | g2)"
@@ -477,7 +477,7 @@ fixed = mlm.nobars(formula)
 print(fixed)  # 'y ~ x'
 ```
 
-### Per-Group Models
+### Per-group models
 
 ```python
 # Fit separate models for each subject (no pooling)
@@ -492,7 +492,7 @@ print(subject_fit["params"])
 print(subject_fit["residuals"])
 ```
 
-### Checking Nesting
+### Checking nesting
 
 ```python
 # Check whether samples are nested within batches
@@ -500,7 +500,7 @@ nested = mlm.isNested(pastes["sample"], pastes["batch"])
 print(f"Samples nested in batches: {nested}")
 ```
 
-### Deviance Components
+### Deviance components
 
 ```python
 dc = mlm.devcomp(model)

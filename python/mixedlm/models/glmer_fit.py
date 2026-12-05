@@ -233,8 +233,8 @@ def glmer_nb(
     -----
     The negative binomial distribution is useful for count data that
     exhibits overdispersion (variance > mean). The theta parameter
-    controls the degree of overdispersion: as theta -> infinity, the
-    negative binomial approaches the Poisson distribution.
+    controls the degree of overdispersion. As theta approaches infinity,
+    the negative binomial approaches the Poisson distribution.
 
     See Also
     --------

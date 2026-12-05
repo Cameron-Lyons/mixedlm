@@ -81,7 +81,7 @@ class _ParsedFormulaBase:
 
 @dataclass
 class LmerParsedFormula(_ParsedFormulaBase):
-    """Result of lFormula - parsed formula and model matrices for LMM.
+    """Parsed formula and model matrices returned by lFormula for an LMM.
 
     This class contains all the information needed to construct the
     deviance function and fit a linear mixed model.
@@ -102,7 +102,7 @@ class LmerParsedFormula(_ParsedFormulaBase):
 
 @dataclass
 class GlmerParsedFormula(_ParsedFormulaBase):
-    """Result of glFormula - parsed formula and model matrices for GLMM.
+    """Parsed formula and model matrices returned by glFormula for a GLMM.
 
     This class contains all the information needed to construct the
     deviance function and fit a generalized linear mixed model.

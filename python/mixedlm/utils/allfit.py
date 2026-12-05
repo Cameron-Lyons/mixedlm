@@ -54,8 +54,8 @@ def allFit(
     data : pd.DataFrame
         Data containing the variables in the formula.
     optimizers : list[str], optional
-        List of optimizer names to try. If None, uses a default set of
-        robust optimizers: ["COBYQA", "Nelder-Mead", "L-BFGS-B"].
+        List of optimizer names to try. If None, uses the default set:
+        ["COBYQA", "Nelder-Mead", "L-BFGS-B"].
     REML : bool, default True
         Use REML estimation.
     verbose : int, default 0
