@@ -123,7 +123,6 @@ def test_nonlinear_solution_matches_independent_joint_least_squares(
         phi=start_phi,
         b=start_b,
         random_params=random_params,
-        sigma=0.3,
         weights=weights,
         pnls_maxiter=100,
         pnls_tol=1e-9,
@@ -178,7 +177,6 @@ def test_line_search_recovers_from_invalid_logarithm_trials_and_decreases_error(
             phi,
             b,
             [0],
-            1.0,
             weights=weights,
             n_jobs=jobs,
             pnls_maxiter=limit,
@@ -210,7 +208,6 @@ def test_failed_line_search_retains_the_last_valid_point_without_convergence(job
         np.array([1.0]),
         np.zeros((2, 1)),
         [0],
-        1.0,
         n_jobs=jobs,
     )
     assert not converged
@@ -236,7 +233,6 @@ def test_tiny_accepted_step_cannot_hide_a_large_joint_proposal(jobs):
         np.array([1.0]),
         np.zeros((2, 1)),
         [0],
-        1.0,
         n_jobs=jobs,
         pnls_maxiter=1,
         pnls_tol=1e-4,
@@ -270,7 +266,6 @@ def test_many_groups_require_only_small_joint_block_solves(monkeypatch, jobs):
         np.array([-10.0]),
         np.zeros((n_groups, 1)),
         [0],
-        1.0,
         n_jobs=jobs,
         pnls_maxiter=3,
     )

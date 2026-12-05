@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import warnings
 from collections import deque
 from collections.abc import Callable, Generator, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor, wait
@@ -440,6 +441,15 @@ def _pnls_step(
     return phi, b, max(pwrss / n, _MIN_VARIANCE), converged
 
 
+def _warn_ignored_sigma(function: str) -> None:
+    warnings.warn(
+        f"The sigma argument of {function}() is deprecated and ignored; "
+        "PNLS estimates the residual scale. Omit it.",
+        DeprecationWarning,
+        stacklevel=3,
+    )
+
+
 def nlmm_deviance(
     theta: NDArray[np.floating],
     y: NDArray[np.floating],
@@ -449,14 +459,19 @@ def nlmm_deviance(
     phi: NDArray[np.floating],
     b: NDArray[np.floating],
     random_params: list[int],
-    sigma: float,
+    sigma: float | None = None,
     n_jobs: int = 1,
     weights: NDArray[np.floating] | None = None,
     *,
     pnls_maxiter: int | None = None,
     pnls_tol: float = _PNLS_TOL,
 ) -> tuple[float, NDArray[np.floating], NDArray[np.floating], float]:
-    """Evaluate deviance with random-effect rows in sorted group-label order."""
+    """Evaluate deviance with random-effect rows in sorted group-label order.
+
+    ``sigma`` is deprecated and ignored: PNLS estimates the residual scale.
+    """
+    if sigma is not None:
+        _warn_ignored_sigma("nlmm_deviance")
     return nlmm_deviance_with_status(
         theta,
         y,
@@ -466,7 +481,6 @@ def nlmm_deviance(
         phi,
         b,
         random_params,
-        sigma,
         n_jobs=n_jobs,
         weights=weights,
         pnls_maxiter=pnls_maxiter,
@@ -483,14 +497,19 @@ def nlmm_deviance_with_status(
     phi: NDArray[np.floating],
     b: NDArray[np.floating],
     random_params: list[int],
-    sigma: float,
+    sigma: float | None = None,
     n_jobs: int = 1,
     weights: NDArray[np.floating] | None = None,
     *,
     pnls_maxiter: int | None = None,
     pnls_tol: float = _PNLS_TOL,
 ) -> tuple[float, NDArray[np.floating], NDArray[np.floating], float, bool]:
-    """Return the Python likelihood evaluation and its inner PNLS convergence flag."""
+    """Return the Python likelihood evaluation and its inner PNLS convergence flag.
+
+    ``sigma`` is deprecated and ignored: PNLS estimates the residual scale.
+    """
+    if sigma is not None:
+        _warn_ignored_sigma("nlmm_deviance_with_status")
     validate_pnls_controls(pnls_maxiter, pnls_tol)
     with _nlmm_workspace(y, x, groups, weights, n_jobs) as workspace:
         return _nlmm_deviance(
@@ -556,7 +575,6 @@ def _nlmm_deviance_rust_with_status(
     phi: NDArray[np.floating],
     b: NDArray[np.floating],
     random_params: list[int],
-    sigma: float,
     weights: NDArray[np.floating],
     *,
     pnls_maxiter: int | None = None,
@@ -576,7 +594,6 @@ def _nlmm_deviance_rust_with_status(
         np.ascontiguousarray(phi, dtype=np.float64),
         np.ascontiguousarray(b, dtype=np.float64),
         list(random_params),
-        float(sigma),
         np.ascontiguousarray(weights, dtype=np.float64),
         maxiter=_PNLS_MAX_ITER if pnls_maxiter is None else pnls_maxiter,
         tol=pnls_tol,
@@ -686,7 +703,6 @@ class NLMMOptimizer:
                         phi_trial,
                         self._start_b,
                         self.random_params,
-                        self._start_sigma,
                         self.weights,
                         pnls_maxiter=self.pnls_maxiter,
                         pnls_tol=self.pnls_tol,
