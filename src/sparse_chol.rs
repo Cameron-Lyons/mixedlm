@@ -171,7 +171,7 @@ impl SymbolicCholeskyCache {
 
         // Sparse model factors in mixed models are typically too fine-grained
         // for per-factor Rayon scheduling to pay for itself. Outer model and
-        // simulation loops retain their existing parallelism.
+        // simulation loops supply the parallelism.
         let par = Par::Seq;
         let mut values = vec![0.0; self.symbolic.len_val()];
         let mut memory = MemBuffer::new(

@@ -124,7 +124,6 @@ class GlmerMod:
                 restart_edge=ctrl.restart_edge,
             )
             if second.converged and second.deviance < opt_result.deviance - 1e-6:
-                # The result records the method whose estimates were kept.
                 opt_result, kept_method = second, "L-BFGS-B"
 
         result = GlmerResult(

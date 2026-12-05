@@ -68,4 +68,4 @@ def test_resolve_link_rejects_invalid_inputs() -> None:
         resolve_link("missing", default="identity")
 
     with pytest.raises(TypeError, match="string, Link instance, or None"):
-        resolve_link(42, default="identity")  # type: ignore[arg-type]
+        resolve_link(42, default="identity")

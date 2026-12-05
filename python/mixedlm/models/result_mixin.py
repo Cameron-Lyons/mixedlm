@@ -292,8 +292,8 @@ class MerResultMixin(_ResultBase):
         )
         if include_re:
             variables |= self.formula.random_variables | self.formula.grouping_factors
-            # Preserve direct nested-group keys and encoded slope columns accepted
-            # by the existing random-effect prediction path.
+            # Random-effect prediction also accepts direct nested-group keys and
+            # encoded slope columns.
             for structure in self.matrices.random_structures:
                 variables.add(structure.grouping_factor)
                 variables.update(name for name in structure.term_names if name != "(Intercept)")

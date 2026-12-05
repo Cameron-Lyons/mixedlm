@@ -1503,7 +1503,6 @@ def mkDataTemplate(
     data: dict[str, object] = _template_columns(parsed, n)
 
     if balanced:
-        # One row for each combination of grouping-factor levels.
         grids = np.meshgrid(*labels, indexing="ij")
         for g, grid in zip(grouping_factors, grids, strict=True):
             data[g] = grid.ravel()

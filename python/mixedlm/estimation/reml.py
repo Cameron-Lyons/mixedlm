@@ -847,8 +847,9 @@ class LMMOptimizer:
         return _LMMCrossproducts.from_matrices(self.matrices)
 
     def _evaluate_core(self, theta: NDArray[np.floating]) -> _DevianceCoreResult | None:
-        # Fixed-only fits retain the existing least-squares fallback and rank
-        # behavior. Mixed models can extract estimates from their native products.
+        # Fixed-only fits use the least-squares fallback and rank handling of
+        # _profiled_deviance_core. Mixed models can extract estimates from their
+        # native products.
         if self.use_rust and self._rust_cache is not None and self.matrices.n_random:
             native = self._rust_cache.response.evaluate(theta, self.REML)
             if native is not None:

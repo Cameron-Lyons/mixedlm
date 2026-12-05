@@ -479,7 +479,7 @@ def _glmer_bootstrap_worker(args: tuple[Any, ...]) -> _BootstrapOutcome:
     rng = np.random.RandomState(seed)
 
     try:
-        # Each task previously deserialized its own family; preserve that isolation.
+        # Tasks run by one worker share its initializer data; give each its own family.
         family = deepcopy(family)
     except Exception as error:
         return _BootstrapOutcome(

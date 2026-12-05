@@ -132,13 +132,13 @@ def test_custom_family_simulate_receives_weights_and_trials() -> None:
 
 def test_unhashable_instance_simulate_hooks_are_supported() -> None:
     class ConstantHook:
-        __hash__ = None  # type: ignore[assignment]
+        __hash__ = None
 
         def __call__(self, mu, rng=None):
             return np.full(np.shape(mu), 4.0)
 
     family = families.Poisson()
-    family.simulate = ConstantHook()  # type: ignore[method-assign]
+    family.simulate = ConstantHook()
     result = glmer("y ~ 1 + (1 | g)", COUNTS, family=family)
 
     np.testing.assert_array_equal(result.simulate(seed=3), 4.0)
