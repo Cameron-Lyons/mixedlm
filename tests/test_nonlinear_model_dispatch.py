@@ -171,7 +171,6 @@ def test_native_wrapper_rejects_unsupported_models_before_calling_extension(mode
             np.array([3.0]),
             np.zeros((4, 1)),
             [0],
-            0.1,
             np.ones(len(y)),
         )
     native.assert_not_called()

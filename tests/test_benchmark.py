@@ -66,7 +66,7 @@ def test_benchmark_python_nonlinear_likelihood(benchmark, n_groups, n_jobs):
     weights = np.geomspace(0.5, 2, len(y))
     theta = np.array([0.7])
     b = np.zeros((n_groups, 1))
-    args = (theta, y, x, groups, model, phi, b, [0], 0.3)
+    args = (theta, y, x, groups, model, phi, b, [0])
     expected = _nlmm_deviance_rust_with_status(*args, weights)[:4]
     actual = benchmark(nlmm_deviance, *args, weights=weights, n_jobs=n_jobs)
     for value, reference in zip(actual, expected, strict=True):
@@ -91,7 +91,7 @@ def test_benchmark_native_nonlinear_likelihood(benchmark, n_groups, n_random):
     weights = np.geomspace(0.5, 2, len(y))
     theta = np.eye(n_random)[np.tril_indices(n_random)]
     b = np.zeros((n_groups, n_random))
-    args = (theta, y, x, groups, model, phi, b, list(range(n_random)), 0.3)
+    args = (theta, y, x, groups, model, phi, b, list(range(n_random)))
     expected = nlmm_deviance_with_status(*args, weights=weights)
     actual = benchmark(_nlmm_deviance_rust_with_status, *args, weights)
     assert actual[4] and expected[4]

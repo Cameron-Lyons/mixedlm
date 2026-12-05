@@ -146,7 +146,7 @@ class TestDirectRustFunctions:
         y = np.concatenate(
             [model.predict(phi + np.array([effect, 0.0, 0.0]), x[:8]) for effect in (-1, 0, 1, 2)]
         )
-        args = (theta, y, x, groups, "ssasymp", phi, b, [0], 0.3)
+        args = (theta, y, x, groups, "ssasymp", phi, b, [0])
 
         default = nlmm_deviance_with_status(*args)
         unit_weighted = nlmm_deviance_with_status(*args, np.ones(len(y)))
