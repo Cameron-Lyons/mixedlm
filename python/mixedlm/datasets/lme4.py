@@ -55,8 +55,8 @@ def _load_original(name: str) -> pd.DataFrame:
 def load_sleepstudy() -> pd.DataFrame:
     """Load all 180 original sleepstudy observations from lme4.
 
-    Columns are ``Reaction`` (reaction time in milliseconds), ``Days`` (0–9),
-    and ``Subject`` (18 subject identifiers). Days 0–1 are training, day 2 is
+    Columns are ``Reaction`` (reaction time in milliseconds), ``Days`` (0 to 9),
+    and ``Subject`` (18 subject identifiers). Days 0 and 1 are training, day 2 is
     baseline, and sleep restriction begins after day 2.
 
     Examples
@@ -91,7 +91,7 @@ def load_cbpp() -> pd.DataFrame:
 def load_dyestuff() -> pd.DataFrame:
     """Load 30 original dyestuff yields, five observations in each of six batches.
 
-    Columns are ``Batch`` (A–F) and ``Yield``. A random intercept example is
+    Columns are ``Batch`` (A to F) and ``Yield``. A random intercept example is
     ``lmer("Yield ~ 1 + (1 | Batch)", load_dyestuff())``.
     """
     return _load_original("Dyestuff")
@@ -111,8 +111,8 @@ def load_dyestuff2() -> pd.DataFrame:
 def load_penicillin() -> pd.DataFrame:
     """Load 144 original penicillin assays on 24 plates and six samples.
 
-    Columns are ``diameter`` (inhibition zone in millimeters), ``plate`` (a–x),
-    and ``sample`` (A–F). Fit crossed effects with
+    Columns are ``diameter`` (inhibition zone in millimeters), ``plate`` (a to x),
+    and ``sample`` (A to F). Fit crossed effects with
     ``lmer("diameter ~ 1 + (1 | plate) + (1 | sample)", load_penicillin())``.
     """
     return _load_original("Penicillin")
@@ -122,7 +122,7 @@ def load_penicillin() -> pd.DataFrame:
 def load_cake() -> pd.DataFrame:
     """Load all 270 original chocolate cake breakage measurements.
 
-    Columns are ``replicate`` (15 levels), ``recipe`` (A–C), ``temperature``
+    Columns are ``replicate`` (15 levels), ``recipe`` (A to C), ``temperature``
     (six string labels from 175 to 225), ``angle``, and numeric ``temp``.
     Recipes are whole units; temperatures are subunits within replicates.
     Use ``recipe:replicate`` as the grouping factor in the split-plot model.
@@ -134,8 +134,8 @@ def load_cake() -> pd.DataFrame:
 def load_pastes() -> pd.DataFrame:
     """Load 60 original paste assays: two assays per cask in ten batches.
 
-    Columns are ``strength``, ``batch`` (A–J), ``cask`` (a–c within each batch),
-    and ``sample`` (30 unique batch/cask identifiers, A:a–J:c).
+    Columns are ``strength``, ``batch`` (A to J), ``cask`` (a to c within each batch),
+    and ``sample`` (30 unique batch/cask identifiers, A:a to J:c).
     ``lmer("strength ~ 1 + (1 | batch/cask)", load_pastes())`` specifies the
     nesting; ``cask`` alone does not identify a sample across batches.
     """
@@ -147,8 +147,8 @@ def load_insteval() -> pd.DataFrame:
     """Load all 73,421 original ETH Zurich instructor evaluation observations.
 
     Columns are ``s`` (2,972 students), ``d`` (1,128 instructors), ``studage``
-    (semester labels 2, 4, 6, 8), ``lectage`` (semester labels 1–6), ``service``
-    (0/1 factor labels), ``dept`` (14 departments), and ``y`` (ratings 1–5).
+    (semester labels 2, 4, 6, 8), ``lectage`` (semester labels 1 to 6), ``service``
+    (0/1 factor labels), ``dept`` (14 departments), and ``y`` (ratings 1 to 5).
     Select a smaller example explicitly with ``load_insteval().head(1000)``.
     """
     return _load_original("InstEval")

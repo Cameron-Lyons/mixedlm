@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to mixedlm!
 
-## Development Setup
+## Development setup
 
 ### Prerequisites
 
@@ -10,7 +10,7 @@ Thank you for your interest in contributing to mixedlm!
 - Rust toolchain (for building the Rust backend)
 - Git
 
-### Setting Up the Development Environment
+### Setting up the development environment
 
 1. Clone the repository:
 
@@ -51,7 +51,7 @@ pre-commit install
 The hooks run ruff from the project's `.venv` through `uv run --no-sync`, so they
 use the same ruff version as CI; they also need `uv` and a Rust toolchain.
 
-## Running Tests
+## Running tests
 
 Run the test suite with pytest:
 
@@ -72,7 +72,7 @@ pytest tests/test_lmer_fits.py
 pytest tests/test_lmer_fits.py::TestLmer::test_random_intercept_model
 ```
 
-### Performance Benchmarks
+### Performance benchmarks
 
 Run performance measurements with the benchmark fixture and save the results:
 
@@ -100,7 +100,7 @@ later factorizations.
 
 Saved results contain summary statistics. Add `--benchmark-save-data` only when
 individual timing samples are needed; collecting every sample across the full
-benchmark suite can produce very large artifacts.
+benchmark suite can produce large artifacts.
 
 The main test commands skip `tests/test_benchmark.py`. To run its correctness
 checks once without timing, as pull-request CI does, use:
@@ -109,7 +109,7 @@ checks once without timing, as pull-request CI does, use:
 pytest tests/test_benchmark.py --benchmark-disable
 ```
 
-### Rebuilding the Native Backend
+### Rebuilding the native backend
 
 After editing Rust code, rebuild the backend before running tests:
 
@@ -145,7 +145,7 @@ reports a successful build. Cleaning just the `mixedlm` package keeps dependency
 artifacts available. The embedded checksum identifies source contents; it is
 not a cryptographic signature or a record of compiler flags.
 
-### CI and Distribution Checks
+### CI and distribution checks
 
 CI uses `uv sync --locked --no-install-project` to install dependencies, builds
 the native backend explicitly, and runs tools with `uv run --no-sync`. This
@@ -242,12 +242,12 @@ dependency review on pull requests. The scanners' versions are locked in the
 `security` dependency group of `uv.lock`. The security workflow also has a weekly
 schedule, so new advisories are reported without a code change.
 
-## Code Style
+## Code style
 
 This project uses:
 
-- **ruff** for linting and formatting
-- **ty** for type checking
+- ruff for linting and formatting
+- ty for type checking
 
 Run the linters:
 
@@ -257,14 +257,14 @@ ruff format python/ tests/ tools/ benchmarks/
 ty check
 ```
 
-### Style Guidelines
+### Style guidelines
 
 - Follow PEP 8
 - Use type hints for all public functions
 - Write docstrings in NumPy format
 - Keep lines under 100 characters
 
-## Building Documentation
+## Building documentation
 
 Build the documentation locally:
 
@@ -281,7 +281,7 @@ Build for production:
 mkdocs build --strict
 ```
 
-## Making Changes
+## Making changes
 
 ### Workflow
 
@@ -305,7 +305,7 @@ ty check
 
 5. Push and create a pull request
 
-### Pull Request Guidelines
+### Pull request guidelines
 
 - Include tests for new functionality
 - Update documentation if needed
@@ -313,7 +313,7 @@ ty check
 - Write clear commit messages
 - Ensure all CI checks pass
 
-## Project Structure
+## Project structure
 
 ```
 mixedlm/
@@ -336,9 +336,9 @@ mixedlm/
 └── pyproject.toml          # Project configuration
 ```
 
-## Adding New Features
+## Adding new features
 
-### New Model Methods
+### New model methods
 
 1. Implement in appropriate module under `python/mixedlm/`
 2. Add to `__all__` in the module's `__init__.py`
@@ -346,14 +346,14 @@ mixedlm/
 4. Write tests in `tests/`
 5. Add documentation
 
-### New Dataset
+### New dataset
 
 1. Add data loading function to `datasets/lme4.py`
 2. Include in `datasets/__init__.py`
 3. Export from main `__init__.py`
 4. Document in `docs/api/datasets.md`
 
-## Reporting Issues
+## Reporting issues
 
 When reporting bugs, please include:
 
@@ -363,6 +363,6 @@ When reporting bugs, please include:
 - Full error traceback
 - Expected vs actual behavior
 
-## Questions?
+## Questions
 
-Feel free to open an issue for questions about contributing.
+Open an issue if you have questions about contributing.

@@ -596,7 +596,7 @@ class NlmerResult(_ResultBase):
         return jacobian
 
     def vcov(self) -> NDArray[np.floating]:
-        """Return the conditional Gauss–Newton covariance of the fixed effects.
+        """Return the conditional Gauss-Newton covariance of the fixed effects.
 
         Linearize the response mean at the fitted group effects and use the
         observation precision weights in the fixed-effect information matrix.

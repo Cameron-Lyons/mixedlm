@@ -16,7 +16,7 @@ model = mlm.lmer("Reaction ~ Days + (Days | Subject)", data)
 mlm.diagnostics.r2_nakagawa(model)
 ```
 
-## Model Fit Metrics
+## Model fit metrics
 
 ### r2_nakagawa
 
@@ -53,7 +53,7 @@ The adjusted ICC excludes fixed-effect variance from its denominator. The unadju
 uses total fixed, random, and residual variance. Group-specific dictionaries partition each
 overall coefficient for crossed or nested random effects.
 
-## Collinearity Diagnostics
+## Collinearity diagnostics
 
 ### check_collinearity
 
@@ -76,7 +76,7 @@ nonlinear fits use the locally weighted, uncentered parameter-gradient design so
 information directions are preserved. The calculation uses one correlation eigendecomposition
 and does not form the random-effect covariance matrix.
 
-## Generalized-Model Diagnostics
+## Generalized-model diagnostics
 
 ### check_overdispersion
 
@@ -154,7 +154,7 @@ exposes:
 they specify a mean-variance relationship without a complete probability
 distribution.
 
-## Diagnostic Plots
+## Diagnostic plots
 
 ### plot_diagnostics
 
@@ -214,7 +214,7 @@ Residuals by group.
 diagnostics.plot_resid_group(model, group="Subject", ax=None)
 ```
 
-## Influence Diagnostics
+## Influence diagnostics
 
 The convenience functions below accept either a fitted model directly or an
 `InfluenceResult` returned by `influence()`. Calculations use the final mixed-model
@@ -304,7 +304,7 @@ lev = diagnostics.leverage(model)
 
 **Interpretation:**
 
-- High leverage = unusual predictor values
+- High leverage indicates unusual predictor values
 - Common threshold: > 2p/n
 
 ### influence_plot
@@ -333,44 +333,44 @@ idx = diagnostics.influential_obs(model, threshold="cooks")
 
 **Returns:** Indices of influential observations.
 
-## Understanding Diagnostics
+## Understanding diagnostics
 
-### Residuals vs Fitted
-
-**What to look for:**
-
-- Random scatter around zero: Good
-- Funnel shape: Heteroscedasticity
-- Curved pattern: Missing nonlinearity
-- Outliers: Observations not well-fit
-
-### Q-Q Plot
+### Residuals vs fitted
 
 **What to look for:**
 
-- Points on diagonal line: Normality satisfied
-- Heavy tails (S-shape): Heavy-tailed distribution
-- Light tails: Light-tailed distribution
-- Skewness: Asymmetric deviation from line
+- Random scatter around zero indicates constant variance and a reasonable mean structure.
+- A funnel shape indicates heteroscedasticity.
+- A curved pattern indicates missing nonlinearity.
+- Isolated points far from zero indicate outliers.
 
-### Scale-Location
+### Q-Q plot
 
 **What to look for:**
 
-- Horizontal line with random scatter: Constant variance
-- Increasing trend: Variance increases with fitted values
-- Decreasing trend: Variance decreases with fitted values
+- Points along the diagonal line indicate approximate normality.
+- An S-shaped curve indicates heavy tails.
+- Flattened ends indicate light tails.
+- Asymmetric curvature indicates skewness.
 
-## Usage Examples
+### Scale-location
 
-### Basic Diagnostics
+**What to look for:**
+
+- A horizontal band with random scatter indicates constant variance.
+- An upward trend indicates variance increasing with fitted values.
+- A downward trend indicates variance decreasing with fitted values.
+
+## Usage examples
+
+### Basic diagnostics
 
 ```python
 # Panel of diagnostic plots
 diagnostics.plot_diagnostics(model)
 ```
 
-### Individual Plots
+### Individual plots
 
 ```python
 import matplotlib.pyplot as plt
@@ -385,7 +385,7 @@ diagnostics.plot_ranef(model, ax=axes[1, 1])
 plt.tight_layout()
 ```
 
-### Influence Analysis
+### Influence analysis
 
 ```python
 from mixedlm import diagnostics
@@ -405,14 +405,14 @@ print(f"Influential observations: {influential}")
 print(diagnostics.influence_summary(model))
 ```
 
-### Influence Plot
+### Influence plot
 
 ```python
 # Plot Cook's distance
 diagnostics.influence_plot(model, which="cooks")
 ```
 
-### Checking Specific Observations
+### Checking specific observations
 
 ```python
 # DFBETAS for effect on each coefficient
@@ -426,7 +426,7 @@ large_influence = np.abs(dfb[:, days_index]) > 2 / np.sqrt(len(data))
 print(f"High influence on Days: {data.index[large_influence].tolist()}")
 ```
 
-### Random Effects Diagnostics
+### Random effects diagnostics
 
 ```python
 # Q-Q plot of random effects

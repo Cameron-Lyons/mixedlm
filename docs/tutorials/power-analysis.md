@@ -1,4 +1,4 @@
-# Power Analysis
+# Power analysis
 
 Power analysis uses a fitted pilot model to simulate new studies, refit them, and
 count significant tests. It can estimate power at the current study size or show

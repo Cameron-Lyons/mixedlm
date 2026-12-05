@@ -1,5 +1,5 @@
 """
-Comprehensive benchmark suite comparing mixedlm performance.
+Benchmark suite comparing mixedlm performance.
 
 This module benchmarks:
 1. mixedlm (Python/Rust) vs lme4 (R) vs MixedModels.jl (Julia)

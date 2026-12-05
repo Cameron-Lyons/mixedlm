@@ -1,8 +1,8 @@
-# Generalized Linear Mixed Models
+# Generalized linear mixed models
 
 This tutorial covers generalized linear mixed models (GLMMs) for non-Gaussian outcomes like binary, count, and proportional data.
 
-## When to Use GLMMs
+## When to use GLMMs
 
 Use GLMMs when:
 
@@ -10,9 +10,9 @@ Use GLMMs when:
 - Data has a grouped/hierarchical structure
 - You need both fixed effects and random effects
 
-## Binary Outcomes
+## Binary outcomes
 
-### Example: CBPP Data
+### Example: CBPP data
 
 The cbpp dataset contains counts of bovine pleuropneumonia cases in cattle herds:
 
@@ -23,7 +23,7 @@ cbpp = mlm.load_cbpp()
 print(cbpp.head())
 ```
 
-### Fitting a Binomial GLMM
+### Fitting a binomial GLMM
 
 ```python
 model = mlm.glmer(
@@ -41,7 +41,7 @@ The formula syntax `incidence / size` specifies:
 
 This is equivalent to R's `cbind(incidence, size - incidence)`.
 
-### Link Functions
+### Link functions
 
 The binomial family uses logit link by default:
 
@@ -56,7 +56,7 @@ mlm.families.Binomial(link="probit")
 mlm.families.Binomial(link="cloglog")
 ```
 
-### Interpreting Coefficients
+### Interpreting coefficients
 
 Fixed effects are on the log-odds scale:
 
@@ -69,7 +69,7 @@ import numpy as np
 odds_ratios = {k: np.exp(v) for k, v in model.fixef().items()}
 ```
 
-## Count Outcomes
+## Count outcomes
 
 ### Poisson GLMM
 
@@ -91,7 +91,7 @@ Coefficients are on the log scale. Exponentiate for rate ratios:
 rate_ratios = {k: np.exp(v) for k, v in pois_model.fixef().items()}
 ```
 
-### Negative Binomial GLMM
+### Negative binomial GLMM
 
 For overdispersed count data:
 
@@ -107,7 +107,7 @@ nb_model = mlm.glmer(
 `mlm.glmer_nb(formula, data, theta=2.0)` is shorthand for the same fit. Unlike
 lme4's `glmer.nb()`, it keeps `theta` fixed (default 1.0) rather than estimating it.
 
-### Checking for Overdispersion
+### Checking for overdispersion
 
 ```python
 # Weighted Pearson chi-squared check
@@ -125,7 +125,7 @@ It is most informative for Poisson and grouped-binomial models with moderate
 expected counts. Simulation-based residual diagnostics are preferable for small
 means, Bernoulli data, or complex variance structures.
 
-### Checking for Excess Zeros
+### Checking for excess zeros
 
 ```python
 zeros = mlm.diagnostics.check_zero_inflation(pois_model)
@@ -140,9 +140,9 @@ probabilities. It supports Poisson, negative-binomial, and binomial models; for
 grouped binomial responses, integer model weights are interpreted as trial
 counts.
 
-## Estimation Methods
+## Estimation methods
 
-### Laplace Approximation
+### Laplace approximation
 
 The default method (`nAGQ=1`) uses Laplace approximation:
 
@@ -166,7 +166,7 @@ joint Laplace optimum. The default fit uses this approximation to initialize
 joint optimization; `GlmerControl(nAGQ0initStep=False)` skips that preliminary
 covariance optimization.
 
-### Adaptive Gauss-Hermite Quadrature
+### Adaptive Gauss-Hermite quadrature
 
 For more accurate estimates, use adaptive quadrature:
 
@@ -182,16 +182,16 @@ agq_model = mlm.glmer(
 !!! note
     AGQ requires one random-effect term with one coefficient per group, either a random intercept or a scalar random slope. Models with multiple terms or intercept/slope blocks support `nAGQ=0` and `nAGQ=1`.
 
-### When to Use AGQ
+### When to use AGQ
 
 - Small cluster sizes (< 5 observations per group)
 - Large random effects variance
 - Binary outcomes (more sensitive than counts)
 - When accuracy is more important than speed
 
-## Distribution Families
+## Distribution families
 
-### Available Families
+### Available families
 
 ```python
 from mixedlm import families
@@ -211,7 +211,7 @@ families.Gamma()
 families.InverseGaussian()
 ```
 
-### Custom Families
+### Custom families
 
 Wrap a family to scale its variance by a dispersion factor, or subclass
 `mlm.families.CustomFamily` for a new distribution (see the
@@ -222,9 +222,9 @@ Wrap a family to scale its variance by a dispersion factor, or subclass
 quasi_binom = families.QuasiFamily(families.Binomial(), phi=1.5)
 ```
 
-## Random Effects in GLMMs
+## Random effects in GLMMs
 
-### Random Intercepts
+### Random intercepts
 
 Most common for GLMMs:
 
@@ -234,7 +234,7 @@ model = mlm.glmer(
 )
 ```
 
-### Random Slopes
+### Random slopes
 
 Random slopes in GLMMs can be difficult to estimate:
 
@@ -250,7 +250,7 @@ model = mlm.glmer(
 !!! warning
     Random slopes in GLMMs often cause convergence problems. Start with random intercepts and add complexity gradually.
 
-### Uncorrelated Random Effects
+### Uncorrelated random effects
 
 If the full model doesn't converge:
 
@@ -262,7 +262,7 @@ model = mlm.glmer(
 )
 ```
 
-## Likelihood Confidence Intervals
+## Likelihood confidence intervals
 
 Use likelihood profiles when the shape of the likelihood matters:
 
@@ -281,9 +281,9 @@ fits usually retain their center within optimization tolerance. The fitted model
 `n_points` controls the curve resolution; confidence limits use root finding.
 The default `model.confint()` continues to provide faster Wald intervals.
 
-## Model Comparison
+## Model comparison
 
-### Likelihood Ratio Tests
+### Likelihood ratio tests
 
 ```python
 # Nested models
@@ -296,7 +296,7 @@ m2 = mlm.glmer(
 mlm.anova(m1, m2)
 ```
 
-### Single Term Deletions
+### Single term deletions
 
 ```python
 model.drop1(cbpp)
@@ -304,21 +304,21 @@ model.drop1(cbpp)
 
 ## Predictions
 
-### On the Link Scale
+### On the link scale
 
 ```python
 # Linear predictor (log-odds for binomial)
 model.predict(type="link")
 ```
 
-### On the Response Scale
+### On the response scale
 
 ```python
 # Predicted probabilities (for binomial)
 model.predict(type="response")
 ```
 
-### Marginal vs Conditional
+### Marginal vs conditional
 
 ```python
 # Conditional: includes random effects for known groups
@@ -328,34 +328,34 @@ model.predict(newdata=cbpp)
 model.predict(newdata=cbpp, re_form="~0")
 ```
 
-## Convergence Issues
+## Convergence issues
 
 GLMMs are more prone to convergence issues than LMMs.
 
 ### Strategies
 
-1. **Start simple**: Random intercepts before random slopes
-2. **Use uncorrelated random effects**: `||` instead of `|`
-3. **Increase iterations**:
+1. **Start simple.** Fit random intercepts before adding random slopes.
+2. **Use uncorrelated random effects.** Replace `|` with `||`.
+3. **Increase iterations.**
    ```py
    control = mlm.GlmerControl(maxiter=2000, pirls_maxiter=100)
    model = mlm.glmer(..., control=control)
    ```
    `maxiter` controls the outer optimizer; `pirls_maxiter` controls the inner
    solve. Inspect `model.pirls_converged` to distinguish an inner failure.
-4. **Try different optimizers**:
+4. **Try different optimizers.**
    ```py
    model.allFit(data)
    ```
-5. **Scale predictors**: Center and scale continuous variables
-6. **EM-REML initialization**: Use EM-REML to find better starting values:
+5. **Scale predictors.** Center and scale continuous variables.
+6. **Use EM-REML initialization.** Run linear EM-REML to compute starting values:
    ```py
    control = mlm.GlmerControl(em_init=True, em_maxiter=50)
    model = mlm.glmer(..., control=control)
    ```
-   This runs a linear EM-REML algorithm to estimate starting theta values before the GLMM optimizer takes over. It supports unstructured, diagonal, compound-symmetry, and AR(1) random effects.
+   This runs a linear EM-REML algorithm to estimate starting theta values before the GLMM optimizer runs. It supports unstructured, diagonal, compound-symmetry, and AR(1) random effects.
 
-### Singular Fits
+### Singular fits
 
 A singular fit often means:
 
@@ -364,7 +364,7 @@ A singular fit often means:
 
 Consider simplifying the model.
 
-## Complete Example
+## Complete example
 
 ```python
 import mixedlm as mlm
