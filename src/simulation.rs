@@ -316,7 +316,7 @@ fn simulate_re_batch_impl(
     n_sim,
     seed = None
 ))]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 pub fn simulate_re_batch<'py>(
     py: Python<'py>,
     theta: PyArrayLike1<'py, f64>,
