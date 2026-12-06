@@ -282,7 +282,7 @@ fn validate_glmm_dimensions(
 }
 
 impl GlmmInputs {
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments)]
     fn new(
         y: ArrayView1<'_, f64>,
         x: ArrayView2<'_, f64>,
@@ -389,7 +389,7 @@ pub struct GlmmProblem {
 #[pymethods]
 impl GlmmProblem {
     #[new]
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments)]
     fn new<'py>(
         y: numpy::PyArrayLike1<'py, f64>,
         x: numpy::PyArrayLike2<'py, f64>,
@@ -700,7 +700,7 @@ pub struct PirlsResult {
     constant_factor: Option<RandomFactor>,
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 pub fn pirls_impl(
     y: &DVector<f64>,
     x: &DMatrix<f64>,
@@ -1057,7 +1057,7 @@ pub fn pirls_impl(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 pub fn laplace_deviance_impl(
     y: &DVector<f64>,
     x: &DMatrix<f64>,
@@ -1130,7 +1130,7 @@ pub fn laplace_deviance_impl(
     (deviance, beta, u, converged)
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 fn compute_group_log_integral(
     g: usize,
     spherical: &DVector<f64>,
@@ -1230,7 +1230,7 @@ where
     sum_log_integrals((0..n_groups).map(integrate))
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 pub fn adaptive_gh_deviance_impl(
     y: &DVector<f64>,
     x: &DMatrix<f64>,
@@ -1359,7 +1359,7 @@ pub fn adaptive_gh_deviance_impl(
     maxiter=PIRLS_MAX_ITER,
     tol=PIRLS_TOLERANCE
 ))]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 pub fn glmm_deviance<'py>(
     py: Python<'py>,
     y: numpy::PyArrayLike1<'py, f64>,

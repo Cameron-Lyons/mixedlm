@@ -19,7 +19,7 @@ fn logistic(value: f64) -> f64 {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[allow(clippy::enum_variant_names)]
+#[expect(clippy::enum_variant_names)]
 pub enum NlmeModel {
     SSasymp,
     SSlogis,
@@ -482,7 +482,7 @@ fn random_effect_penalty(b: &[f64], precision: &[f64], n_random: usize) -> f64 {
         .sum()
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 fn pnls_objective(
     data: &GroupedData,
     model: NlmeModel,
@@ -512,7 +512,7 @@ fn pnls_objective(
 /// Joint penalized nonlinear least squares from `phi` and the row-major random
 /// effects `b`. Each Gauss-Newton step eliminates every group's random effects
 /// from the normal equations, and a halving line search accepts the step.
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 fn pnls_step_impl(
     data: &GroupedData,
     model: NlmeModel,
@@ -563,7 +563,7 @@ fn pnls_step_impl(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 fn pnls<const P: usize>(
     data: &GroupedData,
     model: NlmeModel,
@@ -822,7 +822,7 @@ fn laplace_correction(
     Some(correction)
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 fn nlmm_deviance_with_status_impl(
     data: &GroupedData,
     model: NlmeModel,
@@ -1000,7 +1000,7 @@ fn estimates_to_numpy(
     *,
     fix_phi=false
 ))]
-#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+#[expect(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn nlmm_deviance_with_status<'py>(
     py: Python<'py>,
     theta: numpy::PyArrayLike1<'py, f64>,
@@ -1051,7 +1051,7 @@ mod tests {
     use super::*;
     use faer::Col as DVector;
 
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments)]
     fn nlmm_deviance_impl(
         theta: &[f64],
         y: &[f64],
@@ -1079,7 +1079,7 @@ mod tests {
 
     /// One Gauss-Newton step of the full joint system [fixed | block-diagonal
     /// random] built from analytic Michaelis-Menten derivatives.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments)]
     fn micmen_full_joint_step(
         x: &[f64],
         y: &[f64],
