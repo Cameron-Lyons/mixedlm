@@ -1104,7 +1104,7 @@ pub struct LmmDesign {
 #[pymethods]
 impl LmmDesign {
     #[new]
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments)]
     fn new(
         py: Python<'_>,
         x: numpy::PyArrayLike2<'_, f64>,
