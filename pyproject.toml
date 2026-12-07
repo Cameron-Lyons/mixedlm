@@ -44,7 +44,7 @@ dev = [
     "pytest-benchmark>=4.0",
     "hypothesis>=6.0",
     "ruff>=0.1",
-    "ty==0.0.112",
+    "ty==1.1.0",
     "polars>=0.20",
 ]
 plots = [
@@ -116,7 +116,7 @@ dev = [
     "pytest-benchmark>=4.0",
     "hypothesis>=6.0",
     "ruff>=0.1",
-    "ty==0.0.112",
+    "ty==1.1.0",
     "polars>=0.20",
 ]
 # Security scanners, installed only by the security workflow.
