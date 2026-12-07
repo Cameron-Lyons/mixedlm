@@ -70,7 +70,15 @@ def test_detects_historical_dev_list_drift() -> None:
 def test_detects_one_sided_tooling_pin_edit() -> None:
     """Regression for dual-maintained pins such as the ty pin in #341."""
     text = PYPROJECT.read_text(encoding="utf-8")
-    marker = '    "ty==0.0.112",\n'
+    data = tomllib.loads(text)
+    ty_pins = [
+        entry
+        for entry in data["project"]["optional-dependencies"]["dev"]
+        if entry.startswith("ty==")
+    ]
+    assert len(ty_pins) == 1, f"expected exactly one ty pin in the dev extra, got {ty_pins!r}"
+    current_pin = ty_pins[0]
+    marker = f'    "{current_pin}",\n'
     first = text.find(marker)
     second = text.find(marker, first + 1)
     assert first != -1 and second != -1, "expected ty pin in both dev lists"
@@ -80,7 +88,7 @@ def test_detects_one_sided_tooling_pin_edit() -> None:
     except AssertionError as error:
         message = str(error)
         assert "ty==0.0.0" in message
-        assert "ty==0.0.112" in message
+        assert current_pin in message
         assert "Update both lists together" in message
     else:
         raise AssertionError("expected one-sided ty pin drift to be rejected")
