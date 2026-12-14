@@ -1743,4 +1743,191 @@ mod prepared_tests {
                 .is_err()
         );
     }
+
+    /// Pins the order `with_response` keeps for X'Wy. Without random effects
+    /// it is the product (sqrt(w) X)' (sqrt(w) y); with them, each column sums
+    /// ((sqrt(w) x) sqrt(w)) y over the rows in order.
+    #[test]
+    fn response_crossproducts_keep_each_path_accumulation_order() {
+        let n = 9;
+        let weights: Vec<f64> = (0..n).map(|row| 0.3 + 0.45 * row as f64).collect();
+        let offset: Vec<f64> = (0..n).map(|row| 0.1 * (row % 4) as f64).collect();
+        let y: Vec<f64> = (0..n)
+            .map(|row| ((row * 13) % 17) as f64 / 3.0 + 0.7 * row as f64)
+            .collect();
+        // An intercept, a covariate, and a column with one nonzero entry whose
+        // crossproduct involves no summation, so it rounds alike everywhere.
+        let spike = 4;
+        let x = Mat::from_fn(n, 3, |row, column| match column {
+            0 => 1.0,
+            1 => ((7 * row) % 11) as f64 / 5.0 - 1.0,
+            _ if row == spike => 1.3,
+            _ => 0.0,
+        });
+        let sqrt_w: Vec<f64> = weights.iter().map(|w| w.sqrt()).collect();
+        let y_adj: Vec<f64> = y.iter().zip(&offset).map(|(y, o)| y - o).collect();
+        let accumulate = |rows: &[usize], value: &dyn Fn(usize) -> f64| {
+            let mut sum = 0.0;
+            for &row in rows {
+                sum += value(row);
+            }
+            sum
+        };
+        let forward: Vec<usize> = (0..n).collect();
+        let backward: Vec<usize> = (0..n).rev().collect();
+        let response = |z: CscMatrix, structures: Vec<RandomEffectStructure>| {
+            let design =
+                PreparedLmmDesign::new(x.clone(), z, weights.clone(), offset.clone(), structures);
+            Arc::new(design.unwrap())
+                .with_response(ArrayView1::from(&y))
+                .unwrap()
+                .xtwy
+        };
+
+        let intercept = CscMatrix::try_from_usize(&vec![1.0; n], &forward, &[0, n], (n, 1));
+        let mixed = response(intercept.unwrap(), vec![structure(1, 1, true)]);
+        let term =
+            |row: usize, column: usize| sqrt_w[row] * x[(row, column)] * sqrt_w[row] * y_adj[row];
+        let ordered: Vec<f64> = (0..3)
+            .map(|column| accumulate(&forward, &|row| term(row, column)))
+            .collect();
+        assert_eq!((0..3).map(|i| mixed[(i, 0)]).collect::<Vec<_>>(), ordered);
+        // These data detect a change to either choice: reversing the rows, or
+        // grouping the products as the fixed-effect path does, rounds differently.
+        let reversed: Vec<f64> = (0..3)
+            .map(|column| accumulate(&backward, &|row| term(row, column)))
+            .collect();
+        let grouped = |row: usize, column: usize| {
+            (sqrt_w[row] * x[(row, column)]) * (sqrt_w[row] * y_adj[row])
+        };
+        let regrouped: Vec<f64> = (0..3)
+            .map(|column| accumulate(&forward, &|row| grouped(row, column)))
+            .collect();
+        assert_ne!(reversed, ordered);
+        assert_ne!(regrouped, ordered);
+
+        let empty = CscMatrix::try_from_i64(&[], &[], &[0], (n, 0)).unwrap();
+        let fixed = response(empty, vec![]);
+        let wx = Mat::from_fn(n, 3, |row, column| sqrt_w[row] * x[(row, column)]);
+        let wy = Mat::from_fn(n, 1, |row, _| sqrt_w[row] * y_adj[row]);
+        assert_eq!(fixed, wx.transpose() * &wy);
+        assert_eq!(fixed[(2, 0)], grouped(spike, 2));
+        assert_ne!(fixed[(2, 0)], ordered[2]);
+    }
+
+    /// Groups of six observations with `n_terms` correlated random effects (an
+    /// intercept, a slope, then a square) and no fixed effects.
+    fn polynomial_response(n_terms: usize) -> PreparedLmmResponse {
+        let (levels, per_level) = (3, 6);
+        let n = levels * per_level;
+        let covariate = |row: usize| 0.25 + ((5 * row) % 7) as f64 / 4.0;
+        let (mut values, mut rows, mut offsets) = (Vec::new(), Vec::new(), vec![0]);
+        for level in 0..levels {
+            for term in 0..n_terms {
+                for row in level * per_level..(level + 1) * per_level {
+                    rows.push(row);
+                    values.push(match term {
+                        0 => 1.0,
+                        1 => covariate(row),
+                        _ => covariate(row) * covariate(row),
+                    });
+                }
+                offsets.push(rows.len());
+            }
+        }
+        let z = CscMatrix::try_from_usize(&values, &rows, &offsets, (n, levels * n_terms)).unwrap();
+        let weights = (0..n).map(|row| 0.5 + (row % 3) as f64 / 4.0).collect();
+        let structures = vec![structure(levels, n_terms, true)];
+        let design =
+            PreparedLmmDesign::new(Mat::zeros(n, 0), z, weights, vec![0.0; n], structures).unwrap();
+        let y: Vec<f64> = (0..n)
+            .map(|row| ((row * 13) % 17) as f64 / 3.0 + covariate(row))
+            .collect();
+        Arc::new(design)
+            .with_response(ArrayView1::from(&y))
+            .unwrap()
+    }
+
+    /// The ML gradient of a response without fixed effects, recomputed as
+    /// `deviance_with_gradient` does with the direct and with the projected
+    /// mode contraction.
+    fn mode_contraction_gradients(response: &PreparedLmmResponse, theta: &[f64]) -> [Vec<f64>; 2] {
+        let design = &response.design;
+        let (z, w, structures) = (&design.z, &design.weights, &design.structures);
+        let (n, q) = (z.nrows(), z.ncols());
+        assert_eq!(design.x.ncols(), 0);
+        assert!(design.order.is_none());
+        let blocks = build_lambda_blocks(theta, structures);
+        let chol = design.crossproducts.factor(&blocks).unwrap();
+        let derivatives = lambda_derivatives(structures);
+        let traces = covariance_traces(
+            &design.crossproducts.tiles,
+            &blocks,
+            &chol.selected_inverse(),
+            &derivatives,
+        );
+        let factor = CovarianceFactor::from_blocks(blocks, structures);
+        // Without fixed effects the marginal residual is the response.
+        let marginal = compute_ztwy_sparse(z, w, &response.y_adj, q);
+        let mode = chol.solve(&factor.transpose_apply(marginal.as_ref()));
+        let mut residual = response.y_adj.clone();
+        z.subtract_product(
+            factor.apply(&mode.col(0).to_owned()).as_ref(),
+            &mut residual,
+        );
+        let wrss: f64 = (0..n).map(|i| w[i] * residual[i] * residual[i]).sum();
+        let ussq: f64 = (0..q).map(|i| mode[(i, 0)] * mode[(i, 0)]).sum();
+        let pwrss = wrss + ussq;
+        let conditional = compute_ztwy_sparse(z, w, &residual, q);
+        let products = GradientCrossproducts {
+            crossproducts: &design.crossproducts.tiles,
+            factor: &factor,
+        };
+        let shared = ModeGradient::new(&mode, &conditional, &factor, &chol);
+        let projected = shared.project(&marginal, &products);
+        let gradient = |d_pwrss: &dyn Fn(&LambdaDerivative) -> f64| {
+            derivatives
+                .iter()
+                .zip(&traces)
+                .map(|(derivative, trace)| trace + n as f64 / pwrss * d_pwrss(derivative))
+                .collect::<Vec<f64>>()
+        };
+        [
+            gradient(&|derivative| {
+                let mut rhs = derivative.apply::<true>(&marginal);
+                rhs -= products.derivative_product(derivative, &mode);
+                shared.derivative(derivative, &rhs)
+            }),
+            gradient(&|derivative| projected.derivative(derivative)),
+        ]
+    }
+
+    /// Pins the split in `deviance_with_gradient`: random intercepts and slopes
+    /// keep the direct mode contraction, and so the gradients that decide where
+    /// the optimizer stops, while wider structures use the projected one.
+    #[test]
+    fn narrow_structures_keep_direct_mode_gradient_arithmetic() {
+        for n_terms in [1, 2, 3] {
+            let response = polynomial_response(n_terms);
+            let n_theta = n_terms * (n_terms + 1) / 2;
+            let mut contractions_differ = false;
+            for scale in [0.3, 1.0, 4.0] {
+                let theta: Vec<f64> = [0.9, -0.4, 0.7, 0.3, -0.2, 0.5][..n_theta]
+                    .iter()
+                    .map(|value| scale * value)
+                    .collect();
+                let (_, actual) = response.deviance_with_gradient(&theta, false);
+                let [direct, projected] = mode_contraction_gradients(&response, &theta);
+                for (&direct, &projected) in direct.iter().zip(&projected) {
+                    assert_close(direct, projected);
+                }
+                contractions_differ |= direct != projected;
+                let expected = if n_terms > 2 { projected } else { direct };
+                assert_eq!(actual, expected, "{n_terms} terms, theta {theta:?}");
+            }
+            // The two contractions round differently on these data, so a
+            // structure switching to the other one fails the comparison above.
+            assert!(contractions_differ, "{n_terms} terms");
+        }
+    }
 }

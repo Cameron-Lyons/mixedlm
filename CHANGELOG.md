@@ -54,6 +54,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Python 3.11 or later and pandas 1.5 or later are now required. The plotting extra requires Pillow 13.0 or later to include security fixes unavailable on Python 3.10.
 - Cross-validation refit and prediction errors retain their original exception and include the fold number and training/test row counts in traceback notes, including errors raised in worker processes.
 
+### Deprecated
+
+- The `sigma` argument of `mixedlm.estimation.nlmm_deviance()` and `mixedlm.estimation.nlmm.nlmm_deviance_with_status()` is ignored, because PNLS estimates the residual scale. It is now optional and emits `DeprecationWarning`; omit it.
+
+### Removed
+
+- The private native `mixedlm._rust.nlmm_deviance_with_status()` no longer takes the unused `sigma` argument.
+
 ## [1.3.0] - 2026-10-11
 
 ### Migration notes

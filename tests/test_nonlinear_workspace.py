@@ -60,11 +60,12 @@ def linear_oracle(data, factor):
 @pytest.mark.parametrize("jobs", [1, 2, -1, 8])
 def test_weighted_nonlinear_evaluation_matches_joint_linear_solution(random_params, jobs):
     data, factor = linear_problem(random_params)
+    sigma = data.pop("sigma")
     expected = linear_oracle(data, factor)
     inputs = {name: value.copy() for name, value in data.items() if isinstance(value, np.ndarray)}
     with patch.object(_parallel.os, "cpu_count", return_value=2):
         actual = nlmm.nlmm_deviance(factor[np.tril_indices(len(factor))], **data, n_jobs=jobs)
-        pnls = nlmm.pnls_step(**data, Psi=factor @ factor.T, n_jobs=jobs)
+        pnls = nlmm.pnls_step(**data, Psi=factor @ factor.T, sigma=sigma, n_jobs=jobs)
     for value, reference in zip(actual, expected, strict=True):
         np.testing.assert_allclose(value, reference, rtol=1e-6, atol=1e-6)
     for value, reference in zip(pnls, actual[1:], strict=True):
@@ -90,6 +91,7 @@ def run_entry(entry, data, jobs):
     if entry == "pnls":
         return nlmm.pnls_step(**data, Psi=np.eye(1), n_jobs=jobs)
     if entry == "deviance":
+        data = {name: value for name, value in data.items() if name != "sigma"}
         return nlmm.nlmm_deviance(np.array([0.4]), **data, n_jobs=jobs)
     data = data.copy()
     starts = {f"start_{name}": data.pop(name) for name in ("phi", "b", "sigma")}

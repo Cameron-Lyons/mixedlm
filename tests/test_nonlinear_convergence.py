@@ -81,6 +81,7 @@ def test_deviance_uses_converged_random_effects(jobs, size, target):
     data = symmetric_problem(target, size, per_group=3)
     expected_b, expected_sigma = analytical_solution(data)
     covariance = data.pop("Psi")
+    data.pop("sigma")
     theta = np.linalg.cholesky(covariance)[np.tril_indices(size)]
     deviance, phi, b, sigma = nlmm.nlmm_deviance(theta, **data, n_jobs=jobs)
     group_weight = data["weights"][: 3 * size : size].sum()

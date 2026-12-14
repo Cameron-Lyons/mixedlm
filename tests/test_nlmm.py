@@ -127,10 +127,9 @@ class TestNlmmDeviance:
         phi = model.get_start(x, y)
         b = np.zeros((n_groups, n_random))
         theta = np.array([1.0])
-        sigma = np.std(y)
 
         dev, phi_new, b_new, sigma_new = nlmm_deviance(
-            theta, y, x, groups, model, phi, b, random_params, sigma
+            theta, y, x, groups, model, phi, b, random_params
         )
 
         assert np.isfinite(dev)
@@ -146,10 +145,9 @@ class TestNlmmDeviance:
         phi = model.get_start(x, y)
         b = np.zeros((n_groups, n_random))
         theta = np.array([1.0])
-        sigma = np.std(y)
 
         dev, phi_new, b_new, sigma_new = nlmm_deviance(
-            theta, y, x, groups, model, phi, b, random_params, sigma
+            theta, y, x, groups, model, phi, b, random_params
         )
 
         assert phi_new.shape == phi.shape
