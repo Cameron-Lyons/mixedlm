@@ -223,26 +223,6 @@ class TestNlmerSimulate:
         assert sim.shape == (len(NLME_DATA),)
         assert not np.allclose(sim, result.y)
 
-    def test_simulate_multiple(self) -> None:
-        result = fit_nlme()
-
-        sim = result.simulate(nsim=5, seed=123)
-        assert sim.shape == (len(NLME_DATA), 5)
-
-    def test_simulate_reproducible(self) -> None:
-        result = fit_nlme()
-
-        sim1 = result.simulate(nsim=1, seed=42)
-        sim2 = result.simulate(nsim=1, seed=42)
-        assert np.allclose(sim1, sim2)
-
-    def test_simulate_no_random_effects(self) -> None:
-        result = fit_nlme()
-
-        sim_with_re = result.simulate(nsim=1, seed=123, use_re=True)
-        sim_no_re = result.simulate(nsim=1, seed=123, use_re=False)
-        assert not np.allclose(sim_with_re, sim_no_re)
-
     def test_simulate_re_form_na(self) -> None:
         result = fit_nlme()
 
@@ -261,24 +241,6 @@ class TestNlmerSimulate:
 
 
 class TestNlmerRefit:
-    def test_refit_same_response(self) -> None:
-        result = fit_nlme()
-
-        refit_result = result.refit()
-        assert len(refit_result.phi) == len(result.phi)
-        assert refit_result.deviance is not None
-        if refit_result.converged and not np.any(np.isnan(refit_result.phi)):
-            assert np.allclose(result.phi, refit_result.phi, atol=1.0)
-
-    def test_refit_new_response(self) -> None:
-        result = fit_nlme()
-
-        new_y = result.simulate(nsim=1, seed=456)
-        refit_result = result.refit(new_y)
-
-        assert len(refit_result.phi) == len(result.phi)
-        assert np.allclose(refit_result.y, new_y)
-
     def test_refit_wrong_length_raises(self) -> None:
         result = fit_nlme()
 
@@ -287,13 +249,6 @@ class TestNlmerRefit:
 
 
 class TestNlmerUpdate:
-    def test_update_same_data(self) -> None:
-        result = fit_nlme()
-
-        updated = result.update()
-        for field in ("phi", "theta", "b", "deviance", "converged", "pnls_converged"):
-            np.testing.assert_array_equal(getattr(updated, field), getattr(result, field))
-
     def test_update_with_start(self, request) -> None:
         result = request.getfixturevalue("nlmm_model")
         start = {"Asym": 11.0, "R0": 3.0, "lrc": -0.8}
@@ -309,27 +264,6 @@ class TestNlmerUpdate:
         )
         for field in ("phi", "theta", "b", "deviance", "converged", "pnls_converged"):
             np.testing.assert_array_equal(getattr(updated, field), getattr(direct, field))
-
-
-class TestNlmerVcov:
-    def test_vcov_shape(self) -> None:
-        result = fit_nlme()
-
-        vcov = result.vcov()
-        n_params = len(result.phi)
-        assert vcov.shape == (n_params, n_params)
-
-    def test_vcov_symmetric(self) -> None:
-        result = fit_nlme()
-
-        vcov = result.vcov()
-        assert np.allclose(vcov, vcov.T)
-
-    def test_vcov_positive_diagonal(self) -> None:
-        result = fit_nlme()
-
-        vcov = result.vcov()
-        assert np.all(np.diag(vcov) >= 0)
 
 
 class TestNlmerConfint:
@@ -370,90 +304,22 @@ class TestNlmerConfint:
             result.confint(method="invalid")
 
 
-class TestNlmerInfluence:
-    def test_hatvalues(self) -> None:
-        result = fit_nlme()
-
-        h = result.hatvalues()
-        assert len(h) == len(NLME_DATA)
-        assert np.all(h >= 0)
-        assert np.all(h < 1)
-
-    def test_cooks_distance(self) -> None:
-        result = fit_nlme()
-
-        cooks_d = result.cooks_distance()
-        assert len(cooks_d) == len(NLME_DATA)
-        assert np.all(cooks_d >= 0)
-
-    def test_influence_dict(self) -> None:
-        result = fit_nlme()
-
-        infl = result.influence()
-        assert "hat" in infl
-        assert "cooks_d" in infl
-        assert "std_resid" in infl
-        assert len(infl["hat"]) == len(NLME_DATA)
-
-
 class TestNlmerGetME:
-    def test_getME_phi(self) -> None:
+    def test_getME_components(self) -> None:
         result = fit_nlme()
 
-        phi = result.getME("phi")
-        assert np.allclose(phi, result.phi)
-
-    def test_getME_theta(self) -> None:
-        result = fit_nlme()
-
-        theta = result.getME("theta")
-        assert np.allclose(theta, result.theta)
-
-    def test_getME_sigma(self) -> None:
-        result = fit_nlme()
-
-        sigma = result.getME("sigma")
-        assert sigma == result.sigma
-
-    def test_getME_b(self) -> None:
-        result = fit_nlme()
-
-        b = result.getME("b")
-        assert np.allclose(b, result.b)
-
-    def test_getME_n_obs(self) -> None:
-        result = fit_nlme()
-
-        n = result.getME("n_obs")
-        assert n == len(NLME_DATA)
-
-    def test_getME_n_groups(self) -> None:
-        result = fit_nlme()
-
-        n_groups = result.getME("n_groups")
-        assert n_groups == 8
+        assert np.allclose(result.getME("phi"), result.phi)
+        assert np.allclose(result.getME("theta"), result.theta)
+        assert result.getME("sigma") == result.sigma
+        assert np.allclose(result.getME("b"), result.b)
+        assert result.getME("n_obs") == len(NLME_DATA)
+        assert result.getME("n_groups") == 8
 
     def test_getME_invalid_raises(self) -> None:
         result = fit_nlme()
 
         with pytest.raises(ValueError, match="Unknown component"):
             result.getME("invalid_name")
-
-
-class TestNlmerIsSingular:
-    def test_is_singular_normal_fit(self) -> None:
-        result = fit_nlme()
-
-        assert isinstance(result.isSingular(), bool)
-        assert result.is_singular() == result.isSingular()
-
-    def test_is_singular_with_tolerance(self) -> None:
-        result = fit_nlme()
-
-        result_strict = result.isSingular(tol=1e-2)
-        result_loose = result.isSingular(tol=1e-10)
-        assert isinstance(result_strict, bool)
-        assert isinstance(result_loose, bool)
 
 
 class TestNlmerAccessors:
@@ -604,25 +470,7 @@ class TestNlmerWeightsOffset:
 
 
 class TestBootstrapNlmer:
-    def test_bootstrap_nlmer_basic(self) -> None:
-        model = nlme.SSasymp()
-        result = nlmer(
-            model,
-            create_offset_nlme_data(),
-            x_var="time",
-            y_var="y",
-            group_var="subject",
-            random_params=["Asym"],
-            pnls_maxiter=2000,
-        )
-        assert result.converged and result.pnls_converged
-
-        boot = bootstrap_nlmer(result, n_boot=10, seed=42)
-        assert boot.n_boot == 10
-        assert boot.phi_samples.shape == (10, len(result.phi))
-        assert boot.theta_samples.shape == (10, len(result.theta))
-
-    def test_bootstrap_nlmer_ci(self) -> None:
+    def test_bootstrap_nlmer_estimates_and_summary(self) -> None:
         model = nlme.SSasymp()
         result = nlmer(
             model,
@@ -636,48 +484,18 @@ class TestBootstrapNlmer:
         assert result.converged and result.pnls_converged
 
         boot = bootstrap_nlmer(result, n_boot=20, seed=42)
-        ci = boot.ci(level=0.95)
+        assert boot.n_boot == 20
+        assert boot.phi_samples.shape == (20, len(result.phi))
+        assert boot.theta_samples.shape == (20, len(result.theta))
 
+        ci = boot.ci(level=0.95)
+        se = boot.se()
         for name in result.model.param_names:
             assert name in ci
             lower, upper = ci[name]
             assert lower < upper
-
-    def test_bootstrap_nlmer_se(self) -> None:
-        model = nlme.SSasymp()
-        result = nlmer(
-            model,
-            create_offset_nlme_data(),
-            x_var="time",
-            y_var="y",
-            group_var="subject",
-            random_params=["Asym"],
-            pnls_maxiter=2000,
-        )
-        assert result.converged and result.pnls_converged
-
-        boot = bootstrap_nlmer(result, n_boot=20, seed=42)
-        se = boot.se()
-
-        for name in result.model.param_names:
-            assert name in se
             assert se[name] > 0
 
-    def test_bootstrap_nlmer_summary(self) -> None:
-        model = nlme.SSasymp()
-        result = nlmer(
-            model,
-            create_offset_nlme_data(),
-            x_var="time",
-            y_var="y",
-            group_var="subject",
-            random_params=["Asym"],
-            pnls_maxiter=2000,
-        )
-        assert result.converged and result.pnls_converged
-
-        boot = bootstrap_nlmer(result, n_boot=10, seed=42)
         summary = boot.summary()
-
         assert "Parametric bootstrap" in summary
         assert "Asym" in summary

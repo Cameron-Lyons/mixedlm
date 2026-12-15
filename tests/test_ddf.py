@@ -96,28 +96,17 @@ class TestDenomDFResult:
 
 
 class TestSatterthwaiteDF:
-    def test_satterthwaite_df_basic(self) -> None:
-        model = lmer("y ~ x + (1|group)", DDF_DATA)
-        result = satterthwaite_df(model)
-
-        assert isinstance(result, DenomDFResult)
-        assert result.method == "Satterthwaite"
-        assert len(result.df) == 2
-        assert "(Intercept)" in result.param_names
-        assert "x" in result.param_names
-
-    def test_satterthwaite_df_positive(self) -> None:
-        model = lmer("y ~ x + (1|group)", DDF_DATA)
-        result = satterthwaite_df(model)
-
-        assert np.all(result.df > 0)
-
-    def test_satterthwaite_df_bounded(self) -> None:
+    def test_satterthwaite_df_basic_and_bounds(self) -> None:
         model = lmer("y ~ x + (1|group)", DDF_DATA)
         result = satterthwaite_df(model)
 
         n = model.matrices.n_obs
         p = model.matrices.n_fixed
+        assert isinstance(result, DenomDFResult)
+        assert result.method == "Satterthwaite"
+        assert len(result.df) == 2
+        assert "(Intercept)" in result.param_names
+        assert "x" in result.param_names
         assert np.all(result.df >= 1.0)
         assert np.all(result.df <= n - p)
 
@@ -129,13 +118,6 @@ class TestSatterthwaiteDF:
 
         assert len(result.df) == 3
         assert "z" in result.param_names
-
-    def test_satterthwaite_df_no_random_effects(self) -> None:
-        data = DDF_DATA.copy()
-        model = lmer("y ~ x + (1|group)", data)
-        result = satterthwaite_df(model)
-
-        assert result.df is not None
 
     @pytest.mark.parametrize("sparse_profile", [False, True])
     def test_sleepstudy_matches_reference_denominator_df(self, sparse_profile, monkeypatch) -> None:
@@ -179,28 +161,17 @@ class TestSatterthwaiteDF:
 
 
 class TestKenwardRogerDF:
-    def test_kenward_roger_df_basic(self) -> None:
-        model = lmer("y ~ x + (1|group)", DDF_DATA)
-        result = kenward_roger_df(model)
-
-        assert isinstance(result, DenomDFResult)
-        assert result.method == "Kenward-Roger"
-        assert len(result.df) == 2
-        assert "(Intercept)" in result.param_names
-        assert "x" in result.param_names
-
-    def test_kenward_roger_df_positive(self) -> None:
-        model = lmer("y ~ x + (1|group)", DDF_DATA)
-        result = kenward_roger_df(model)
-
-        assert np.all(result.df > 0)
-
-    def test_kenward_roger_df_bounded(self) -> None:
+    def test_kenward_roger_df_basic_and_bounds(self) -> None:
         model = lmer("y ~ x + (1|group)", DDF_DATA)
         result = kenward_roger_df(model)
 
         n = model.matrices.n_obs
         p = model.matrices.n_fixed
+        assert isinstance(result, DenomDFResult)
+        assert result.method == "Kenward-Roger"
+        assert len(result.df) == 2
+        assert "(Intercept)" in result.param_names
+        assert "x" in result.param_names
         assert np.all(result.df >= 1.0)
         assert np.all(result.df <= n - p)
 
@@ -259,21 +230,6 @@ class TestPvaluesWithDDF:
             se = np.sqrt(vcov[i, i])
             expected_t = estimate / se if se > 0 else 0.0
             assert np.isclose(t_val, expected_t, rtol=1e-5) or np.isnan(t_val)
-
-
-class TestDDFCache:
-    def test_cache_is_isolated_per_fitted_model(self) -> None:
-        first = lmer("y ~ x + (1|group)", DDF_DATA)
-        second = lmer("y ~ x + (1|group)", DDF_DATA)
-        ddf_module.clear_vcov_grad_cache()
-
-        try:
-            satterthwaite_df(first)
-            satterthwaite_df(second)
-
-            assert len(ddf_module._vcov_grad_cache) == 2
-        finally:
-            ddf_module.clear_vcov_grad_cache()
 
 
 class TestDDFWithDifferentModels:

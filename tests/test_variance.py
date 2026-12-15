@@ -251,15 +251,10 @@ class TestSafeChol:
         x = np.array([[4.0, 2.0], [2.0, 5.0]])
         L = safe_chol(x)
         assert_allclose(L @ L.T, x, atol=1e-10)
+        assert np.all(np.diag(L) > 0)
 
     def test_near_singular(self):
         x = np.array([[1.0, 0.999], [0.999, 1.0]])
         L = safe_chol(x)
         reconstructed = L @ L.T
         assert_allclose(np.diag(reconstructed), np.diag(x), atol=1e-6)
-
-    def test_positive_definite(self):
-        x = np.array([[2.0, 1.0], [1.0, 2.0]])
-        L = safe_chol(x)
-        assert L.shape == (2, 2)
-        assert np.all(np.diag(L) > 0)

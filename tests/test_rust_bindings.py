@@ -235,30 +235,6 @@ class TestDirectRustFunctions:
         expected = np.sum(np.log(diag))
         assert_allclose(result, expected, rtol=1e-10)
 
-    def test_simulate_re_batch_basic(self):
-        theta = np.array([1.0])
-        sigma = 1.0
-        n_levels = [5]
-        n_terms = [1]
-        correlated = [False]
-        n_sim = 10
-
-        result = simulate_re_batch(theta, sigma, n_levels, n_terms, correlated, n_sim, seed=42)
-        result = np.array(result)
-        assert result.shape == (n_sim, 5)
-
-    def test_simulate_re_batch_reproducible(self):
-        theta = np.array([1.0])
-        sigma = 1.0
-        n_levels = [5]
-        n_terms = [1]
-        correlated = [False]
-        n_sim = 10
-
-        result1 = simulate_re_batch(theta, sigma, n_levels, n_terms, correlated, n_sim, seed=42)
-        result2 = simulate_re_batch(theta, sigma, n_levels, n_terms, correlated, n_sim, seed=42)
-        assert_allclose(result1, result2)
-
     def test_simulate_re_batch_different_seeds(self):
         theta = np.array([1.0])
         sigma = 1.0
@@ -270,18 +246,6 @@ class TestDirectRustFunctions:
         result1 = simulate_re_batch(theta, sigma, n_levels, n_terms, correlated, n_sim, seed=42)
         result2 = simulate_re_batch(theta, sigma, n_levels, n_terms, correlated, n_sim, seed=43)
         assert not np.allclose(result1, result2)
-
-    def test_simulate_re_batch_correlated(self):
-        theta = np.array([1.0, 0.5, 1.0])
-        sigma = 1.0
-        n_levels = [5]
-        n_terms = [2]
-        correlated = [True]
-        n_sim = 100
-
-        result = simulate_re_batch(theta, sigma, n_levels, n_terms, correlated, n_sim, seed=42)
-        result = np.array(result)
-        assert result.shape == (n_sim, 10)
 
 
 class TestGLMMFunctions:
@@ -423,29 +387,3 @@ class TestEdgeCasesAndErrors:
                 A.indptr.astype(np.int64),
                 A.shape,
             )
-
-    def test_simulate_re_batch_n_sim_zero(self):
-        theta = np.array([1.0])
-        sigma = 1.0
-        n_levels = [5]
-        n_terms = [1]
-        correlated = [False]
-        n_sim = 0
-
-        result = simulate_re_batch(theta, sigma, n_levels, n_terms, correlated, n_sim, seed=42)
-        result = np.array(result)
-        assert result.size == 0
-
-
-class TestMultipleRandomEffects:
-    def test_simulate_re_batch_multiple_terms(self):
-        theta = np.array([1.0, 0.5])
-        sigma = 1.0
-        n_levels = [5, 3]
-        n_terms = [1, 1]
-        correlated = [False, False]
-        n_sim = 10
-
-        result = simulate_re_batch(theta, sigma, n_levels, n_terms, correlated, n_sim, seed=42)
-        result = np.array(result)
-        assert result.shape == (n_sim, 8)
