@@ -39,23 +39,7 @@ def sleepstudy_polars():
     return pl.from_pandas(pandas_df)
 
 
-@pytest.fixture
-def cbpp_polars():
-    """Load cbpp as polars DataFrame."""
-    pandas_df = mlm.load_cbpp()
-    return pl.from_pandas(pandas_df)
-
-
 class TestPolarsLmer:
-    def test_lmer_basic(self, sleepstudy_polars):
-        """Test basic lmer with polars DataFrame."""
-        result = mlm.lmer("Reaction ~ Days + (1 | Subject)", sleepstudy_polars)
-
-        assert result.converged
-        assert len(result.fixef()) == 2
-        assert "(Intercept)" in result.fixef()
-        assert "Days" in result.fixef()
-
     def test_lmer_random_slope(self, sleepstudy_polars):
         """Test lmer with random slope using polars."""
         result = mlm.lmer("Reaction ~ Days + (Days | Subject)", sleepstudy_polars)

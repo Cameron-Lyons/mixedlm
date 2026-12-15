@@ -146,6 +146,8 @@ class TestPowerSim:
         assert result.n_simulations <= 20
         assert result.n_successes <= result.n_simulations
         assert result.n_obs == len(POWER_DATA)
+        assert result.n_groups == 20
+        assert result.effect_size == pytest.approx(model.beta[1])
 
     def test_powersim_default_test(self) -> None:
         model = lmer("y ~ x + (1|group)", POWER_DATA)
@@ -184,19 +186,6 @@ class TestPowerSim:
         observed = np.random.random(5)
 
         assert np.array_equal(observed, expected)
-
-    def test_powersim_returns_effect_size(self) -> None:
-        model = lmer("y ~ x + (1|group)", POWER_DATA)
-        result = powerSim(model, test="x", nsim=10, seed=42)
-
-        assert result.effect_size is not None
-        assert np.isclose(result.effect_size, model.beta[1])
-
-    def test_powersim_returns_n_groups(self) -> None:
-        model = lmer("y ~ x + (1|group)", POWER_DATA)
-        result = powerSim(model, test="x", nsim=10, seed=42)
-
-        assert result.n_groups == 20
 
     def test_powersim_invalid_param_raises(self) -> None:
         model = lmer("y ~ x + (1|group)", POWER_DATA)

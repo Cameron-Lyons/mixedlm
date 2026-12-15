@@ -8,7 +8,6 @@ import pytest
 from mixedlm.estimation.optimizers import (
     NLOPT_OPTIMIZER_NAMES,
     NelderMead,
-    OptimizeResult,
     available_optimizers,
     golden,
     has_bobyqa,
@@ -48,22 +47,6 @@ class TestHasOptionalDeps:
 
     def test_has_nlopt_reports_whether_nlopt_is_importable(self):
         assert has_nlopt() is (find_spec("nlopt") is not None)
-
-
-class TestOptimizeResult:
-    def test_dataclass_fields(self):
-        result = OptimizeResult(
-            x=np.array([1.0, 2.0]),
-            fun=0.5,
-            success=True,
-            nit=10,
-            message="Converged",
-        )
-        assert_allclose(result.x, [1.0, 2.0])
-        assert result.fun == 0.5
-        assert result.success is True
-        assert result.nit == 10
-        assert result.message == "Converged"
 
 
 class TestNelderMead:

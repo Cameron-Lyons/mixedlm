@@ -39,109 +39,105 @@ _VALID_RANKX_ACTIONS = {
 } | _LME4_RANKX_ACTIONS
 
 
-def _validate_common_control(
-    *,
-    optimizer: str,
-    valid_optimizers: set[str],
-    maxiter: int,
-    boundary_tol: float,
-    restart_edge: bool,
-    check_nobs_vs_rankZ: str,
-    check_nobs_vs_nlev: str,
-    check_nlev_gtreq_5: str,
-    check_nlev_gtr_1: str,
-    check_scaleX: str,
-    check_rankX: str,
-) -> None:
-    if optimizer not in valid_optimizers:
-        raise ValueError(
-            f"Unknown optimizer '{optimizer}'. Valid options: {', '.join(sorted(valid_optimizers))}"
-        )
+class _ControlMixin:
+    optimizer: str
+    maxiter: int
+    ftol: float
+    gtol: float
+    xtol: float
+    boundary_tol: float
+    restart_edge: bool
+    check_nobs_vs_rankZ: str
+    check_nobs_vs_nlev: str
+    check_nlev_gtreq_5: str
+    check_nlev_gtr_1: str
+    check_scaleX: str
+    check_rankX: str
+    optCtrl: dict[str, Any]
 
-    if maxiter < 1:
-        raise ValueError("maxiter must be at least 1")
+    def _validate_common(self, valid_optimizers: set[str]) -> None:
+        if self.optimizer not in valid_optimizers:
+            raise ValueError(
+                f"Unknown optimizer '{self.optimizer}'. "
+                f"Valid options: {', '.join(sorted(valid_optimizers))}"
+            )
+        if self.maxiter < 1:
+            raise ValueError("maxiter must be at least 1")
+        if self.boundary_tol < 0:
+            raise ValueError("boundary_tol must be non-negative")
+        if not isinstance(self.restart_edge, (bool, np.bool_)):
+            raise ValueError("restart_edge must be a boolean")
 
-    if boundary_tol < 0:
-        raise ValueError("boundary_tol must be non-negative")
-    if not isinstance(restart_edge, (bool, np.bool_)):
-        raise ValueError("restart_edge must be a boolean")
+        for name in (
+            "check_nobs_vs_rankZ",
+            "check_nobs_vs_nlev",
+            "check_nlev_gtreq_5",
+            "check_nlev_gtr_1",
+            "check_scaleX",
+        ):
+            value = getattr(self, name)
+            if value not in _VALID_CHECK_ACTIONS:
+                raise ValueError(f"{name} must be one of {_VALID_CHECK_ACTIONS}, got '{value}'")
 
-    for name, value in [
-        ("check_nobs_vs_rankZ", check_nobs_vs_rankZ),
-        ("check_nobs_vs_nlev", check_nobs_vs_nlev),
-        ("check_nlev_gtreq_5", check_nlev_gtreq_5),
-        ("check_nlev_gtr_1", check_nlev_gtr_1),
-        ("check_scaleX", check_scaleX),
-    ]:
-        if value not in _VALID_CHECK_ACTIONS:
-            raise ValueError(f"{name} must be one of {_VALID_CHECK_ACTIONS}, got '{value}'")
+        if self.check_rankX not in _VALID_RANKX_ACTIONS:
+            raise ValueError(
+                f"check_rankX must be one of {_VALID_RANKX_ACTIONS}, got '{self.check_rankX}'"
+            )
 
-    if check_rankX not in _VALID_RANKX_ACTIONS:
-        raise ValueError(f"check_rankX must be one of {_VALID_RANKX_ACTIONS}, got '{check_rankX}'")
+    def get_scipy_options(
+        self,
+        optimizer: str | None = None,
+        maxiter: int | None = None,
+    ) -> dict[str, Any]:
+        """Get options dict for scipy.optimize.minimize."""
+        opt = self.optimizer if optimizer is None else optimizer
+        n_iter = self.maxiter if maxiter is None else maxiter
+        options: dict[str, Any]
+        if opt == "TNC":
+            options = {"maxfun": n_iter, "ftol": self.ftol, "gtol": self.gtol, "xtol": self.xtol}
+        else:
+            options = {"maxiter": n_iter}
 
+        if opt in ("L-BFGS-B", "BFGS"):
+            options["gtol"] = self.gtol
+        if opt == "L-BFGS-B":
+            options["ftol"] = self.ftol
+        if opt == "Nelder-Mead":
+            options["xatol"] = self.xtol
+            options["fatol"] = self.ftol
+        if opt == "Powell":
+            options["xtol"] = self.xtol
+            options["ftol"] = self.ftol
+        if opt == "trust-constr":
+            options["gtol"] = self.gtol
+            options["xtol"] = self.xtol
+        if opt == "SLSQP":
+            options["ftol"] = self.ftol
+        if opt == "COBYLA":
+            options["tol"] = self.xtol
+        if opt.startswith("nloptwrap_"):
+            options["ftol_abs"] = self.ftol
+            options["xtol"] = self.xtol
 
-def _build_scipy_options(
-    *,
-    optimizer: str,
-    maxiter: int,
-    ftol: float,
-    gtol: float,
-    xtol: float,
-    opt_ctrl: dict[str, Any],
-) -> dict[str, Any]:
-    options: dict[str, Any]
-    if optimizer == "TNC":
-        options = {"maxfun": maxiter, "ftol": ftol, "gtol": gtol, "xtol": xtol}
-    else:
-        options = {"maxiter": maxiter}
+        overrides = dict(self.optCtrl)
+        if opt == "TNC" and "maxiter" in overrides:
+            if "maxfun" not in overrides:
+                overrides["maxfun"] = overrides["maxiter"]
+            del overrides["maxiter"]
+        if opt == "Powell":
+            if "xatol" in overrides and "xtol" not in overrides:
+                overrides["xtol"] = overrides["xatol"]
+            if "fatol" in overrides and "ftol" not in overrides:
+                overrides["ftol"] = overrides["fatol"]
+            overrides.pop("xatol", None)
+            overrides.pop("fatol", None)
 
-    if optimizer in ("L-BFGS-B", "BFGS"):
-        options["gtol"] = gtol
-
-    if optimizer == "L-BFGS-B":
-        options["ftol"] = ftol
-
-    if optimizer == "Nelder-Mead":
-        options["xatol"] = xtol
-        options["fatol"] = ftol
-
-    if optimizer == "Powell":
-        options["xtol"] = xtol
-        options["ftol"] = ftol
-
-    if optimizer == "trust-constr":
-        options["gtol"] = gtol
-        options["xtol"] = xtol
-
-    if optimizer == "SLSQP":
-        options["ftol"] = ftol
-
-    if optimizer == "COBYLA":
-        options["tol"] = xtol
-
-    if optimizer.startswith("nloptwrap_"):
-        options["ftol_abs"] = ftol
-        options["xtol"] = xtol
-
-    overrides = dict(opt_ctrl)
-    if optimizer == "TNC" and "maxiter" in overrides:
-        if "maxfun" not in overrides:
-            overrides["maxfun"] = overrides["maxiter"]
-        del overrides["maxiter"]
-    if optimizer == "Powell":
-        if "xatol" in overrides and "xtol" not in overrides:
-            overrides["xtol"] = overrides["xatol"]
-        if "fatol" in overrides and "ftol" not in overrides:
-            overrides["ftol"] = overrides["fatol"]
-        overrides.pop("xatol", None)
-        overrides.pop("fatol", None)
-
-    options.update(overrides)
-    return options
+        options.update(overrides)
+        return options
 
 
 @dataclass
-class LmerControl:
+class LmerControl(_ControlMixin):
     """Control parameters for linear mixed model fitting.
 
     Configure optimization and convergence checks for ``lmer()``.
@@ -259,34 +255,7 @@ class LmerControl:
     def __post_init__(self) -> None:
         if not isinstance(self.use_analytic_gradient, (bool, np.bool_)):
             raise ValueError("use_analytic_gradient must be a boolean")
-        _validate_common_control(
-            optimizer=self.optimizer,
-            valid_optimizers=_VALID_OPTIMIZERS | {AUTO_OPTIMIZER},
-            maxiter=self.maxiter,
-            boundary_tol=self.boundary_tol,
-            restart_edge=self.restart_edge,
-            check_nobs_vs_rankZ=self.check_nobs_vs_rankZ,
-            check_nobs_vs_nlev=self.check_nobs_vs_nlev,
-            check_nlev_gtreq_5=self.check_nlev_gtreq_5,
-            check_nlev_gtr_1=self.check_nlev_gtr_1,
-            check_scaleX=self.check_scaleX,
-            check_rankX=self.check_rankX,
-        )
-
-    def get_scipy_options(
-        self,
-        optimizer: str | None = None,
-        maxiter: int | None = None,
-    ) -> dict[str, Any]:
-        """Get options dict for scipy.optimize.minimize."""
-        return _build_scipy_options(
-            optimizer=optimizer if optimizer is not None else self.optimizer,
-            maxiter=maxiter if maxiter is not None else self.maxiter,
-            ftol=self.ftol,
-            gtol=self.gtol,
-            xtol=self.xtol,
-            opt_ctrl=self.optCtrl,
-        )
+        self._validate_common(_VALID_OPTIMIZERS | {AUTO_OPTIMIZER})
 
     def __repr__(self) -> str:
         return (
@@ -296,7 +265,7 @@ class LmerControl:
 
 
 @dataclass
-class GlmerControl:
+class GlmerControl(_ControlMixin):
     """Control parameters for generalized linear mixed model fitting.
 
     Configure optimization, PIRLS, and convergence checks for ``glmer()``.
@@ -408,34 +377,7 @@ class GlmerControl:
         validate_pirls_controls(self.pirls_maxiter, self.tolPwrss, tol_name="tolPwrss")
         if not isinstance(self.nAGQ0initStep, (bool, np.bool_)):
             raise ValueError("nAGQ0initStep must be a boolean")
-        _validate_common_control(
-            optimizer=self.optimizer,
-            valid_optimizers=_VALID_OPTIMIZERS,
-            maxiter=self.maxiter,
-            boundary_tol=self.boundary_tol,
-            restart_edge=self.restart_edge,
-            check_nobs_vs_rankZ=self.check_nobs_vs_rankZ,
-            check_nobs_vs_nlev=self.check_nobs_vs_nlev,
-            check_nlev_gtreq_5=self.check_nlev_gtreq_5,
-            check_nlev_gtr_1=self.check_nlev_gtr_1,
-            check_scaleX=self.check_scaleX,
-            check_rankX=self.check_rankX,
-        )
-
-    def get_scipy_options(
-        self,
-        optimizer: str | None = None,
-        maxiter: int | None = None,
-    ) -> dict[str, Any]:
-        """Get options dict for scipy.optimize.minimize."""
-        return _build_scipy_options(
-            optimizer=optimizer if optimizer is not None else self.optimizer,
-            maxiter=maxiter if maxiter is not None else self.maxiter,
-            ftol=self.ftol,
-            gtol=self.gtol,
-            xtol=self.xtol,
-            opt_ctrl=self.optCtrl,
-        )
+        self._validate_common(_VALID_OPTIMIZERS)
 
     def __repr__(self) -> str:
         return (

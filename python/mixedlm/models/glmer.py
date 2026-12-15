@@ -24,51 +24,24 @@ from mixedlm.families.base import Family
 from mixedlm.formula.terms import Formula
 from mixedlm.matrices.design import ModelMatrices, _restore_binomial_factor
 from mixedlm.models.control import GlmerControl
-from mixedlm.models.lmer_types import LogLik, PredictResult, VarCorrGroup
+from mixedlm.models.lmer_types import LogLik, PredictResult, VarCorrGroup, _VarCorrBase
 from mixedlm.models.result_mixin import MerResultMixin
 from mixedlm.models.shared_utils import (
     _RandomEffectFactor,
     dense_quadratic_form_diagonal,
     symmetric_inverse,
 )
-from mixedlm.utils import _format_pvalue, _get_signif_code, _name_width, _varcorr_widths
+from mixedlm.utils import _format_pvalue, _get_signif_code, _name_width
 from mixedlm.utils.simulation import simulate_fitted_glmm_response
 from mixedlm.utils.validation import _validate_confidence_level
 
 
 @dataclass
-class GlmerVarCorr:
+class GlmerVarCorr(_VarCorrBase):
     groups: dict[str, VarCorrGroup]
 
-    def __str__(self) -> str:
-        lines = ["Random effects:"]
-        gw, tw = _varcorr_widths(self.groups)
-        lines.append(
-            f" {'Groups':<{gw}} {'Name':<{tw}} {'Variance':>10} {'Std.Dev.':>10} {'Corr':>6}"
-        )
-        for group_name, group in self.groups.items():
-            for i, term in enumerate(group.term_names):
-                grp = group_name if i == 0 else ""
-                var = group.variance[term]
-                sd = group.stddev[term]
-                row = f" {grp:<{gw}} {term:<{tw}} {var:>10.4f} {sd:>10.4f}"
-                if i > 0 and group.corr is not None:
-                    row += " " + " ".join(f"{group.corr[i, j]:>6.2f}" for j in range(i))
-                lines.append(row)
-        return "\n".join(lines)
-
     def __repr__(self) -> str:
-        n_groups = len(self.groups)
-        return f"GlmerVarCorr({n_groups} groups)"
-
-    def as_dict(self) -> dict[str, dict[str, float]]:
-        return {name: group.variance for name, group in self.groups.items()}
-
-    def get_cov(self, group: str) -> NDArray[np.floating]:
-        return self.groups[group].cov
-
-    def get_corr(self, group: str) -> NDArray[np.floating] | None:
-        return self.groups[group].corr
+        return f"GlmerVarCorr({len(self.groups)} groups)"
 
 
 @dataclass(frozen=True)

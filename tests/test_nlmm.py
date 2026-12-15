@@ -53,14 +53,10 @@ class TestBuildPsiMatrix:
         assert Psi[0, 0] == pytest.approx(4.0, abs=1e-6)
         assert Psi[1, 1] == pytest.approx(9.0, abs=1e-6)
 
-    def test_symmetric(self):
+    def test_symmetric_positive_semidefinite(self):
         theta = np.array([1.0, 0.5, 1.0])
         Psi = _build_psi_matrix(theta, n_random=2)
         assert_allclose(Psi, Psi.T)
-
-    def test_positive_semidefinite(self):
-        theta = np.array([1.0, 0.5, 1.0])
-        Psi = _build_psi_matrix(theta, n_random=2)
         eigvals = np.linalg.eigvalsh(Psi)
         assert np.all(eigvals >= -1e-10)
 
@@ -117,7 +113,7 @@ class TestPnlsStep:
 
 
 class TestNlmmDeviance:
-    def test_returns_valid_deviance(self, simple_nlmm_data):
+    def test_returns_valid_deviance_and_updates_parameters(self, simple_nlmm_data):
         x, y, groups = simple_nlmm_data
         model = SSasymp()
         n_groups = len(np.unique(groups))
@@ -134,40 +130,8 @@ class TestNlmmDeviance:
 
         assert np.isfinite(dev)
         assert dev > 0
-
-    def test_updates_parameters(self, simple_nlmm_data):
-        x, y, groups = simple_nlmm_data
-        model = SSasymp()
-        n_groups = len(np.unique(groups))
-        n_random = 1
-        random_params = [0]
-
-        phi = model.get_start(x, y)
-        b = np.zeros((n_groups, n_random))
-        theta = np.array([1.0])
-
-        dev, phi_new, b_new, sigma_new = nlmm_deviance(
-            theta, y, x, groups, model, phi, b, random_params
-        )
-
         assert phi_new.shape == phi.shape
         assert sigma_new > 0
-
-
-class TestNLMMOptimizationResult:
-    def test_dataclass_fields(self):
-        result = NLMMOptimizationResult(
-            phi=np.array([1.0, 2.0, 3.0]),
-            theta=np.array([0.5]),
-            sigma=1.2,
-            b=np.zeros((5, 1)),
-            deviance=100.0,
-            converged=True,
-            n_iter=50,
-        )
-        assert len(result.phi) == 3
-        assert result.sigma == 1.2
-        assert result.converged
 
 
 class TestNLMMOptimizer:

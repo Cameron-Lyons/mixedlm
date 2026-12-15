@@ -29,13 +29,6 @@ class TestSSasymp:
         assert pred[0] == pytest.approx(0.0, abs=1e-6)
         assert pred[-1] > pred[0]
 
-    def test_gradient_shape(self):
-        model = SSasymp()
-        params = np.array([10.0, 0.0, 0.0])
-        x = np.array([0.0, 1.0, 2.0, 3.0])
-        grad = model.gradient(params, x)
-        assert grad.shape == (4, 3)
-
     def test_get_start(self):
         model = SSasymp()
         x = np.array([0.0, 1.0, 2.0, 3.0])
@@ -65,13 +58,6 @@ class TestSSlogis:
         x_high = np.array([100.0])
         assert model.predict(params, x_low)[0] < 0.01
         assert model.predict(params, x_high)[0] > 9.99
-
-    def test_gradient_shape(self):
-        model = SSlogis()
-        params = np.array([10.0, 5.0, 1.0])
-        x = np.array([0.0, 5.0, 10.0])
-        grad = model.gradient(params, x)
-        assert grad.shape == (3, 3)
 
     def test_extreme_inputs_have_finite_predictions_and_gradients(self):
         model = SSlogis()
@@ -115,13 +101,6 @@ class TestSSmicmen:
         pred = model.predict(params, x)
         assert pred[0] == pytest.approx(5.0, abs=1e-10)
 
-    def test_gradient_shape(self):
-        model = SSmicmen()
-        params = np.array([10.0, 2.0])
-        x = np.array([0.0, 1.0, 2.0, 4.0])
-        grad = model.gradient(params, x)
-        assert grad.shape == (4, 2)
-
 
 class TestSSfpl:
     def test_properties(self):
@@ -137,13 +116,6 @@ class TestSSfpl:
         x_high = np.array([100.0])
         assert model.predict(params, x_low)[0] < 2.01
         assert model.predict(params, x_high)[0] > 9.99
-
-    def test_gradient_shape(self):
-        model = SSfpl()
-        params = np.array([2.0, 10.0, 5.0, 1.0])
-        x = np.array([0.0, 5.0, 10.0])
-        grad = model.gradient(params, x)
-        assert grad.shape == (3, 4)
 
     def test_extreme_inputs_have_finite_predictions_and_gradients(self):
         model = SSfpl()

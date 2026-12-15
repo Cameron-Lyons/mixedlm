@@ -32,13 +32,14 @@ from mixedlm.models.lmer_types import RanefResult as RanefResult
 from mixedlm.models.lmer_types import RePCA as RePCA
 from mixedlm.models.lmer_types import RePCAGroup as RePCAGroup
 from mixedlm.models.lmer_types import VarCorrGroup as VarCorrGroup
+from mixedlm.models.lmer_types import _VarCorrBase
 from mixedlm.models.result_mixin import MerResultMixin
 from mixedlm.models.shared_utils import (
     _RandomEffectFactor,
     dense_quadratic_form_diagonal,
     symmetric_inverse,
 )
-from mixedlm.utils import _format_pvalue, _get_signif_code, _name_width, _varcorr_widths
+from mixedlm.utils import _format_pvalue, _get_signif_code, _name_width
 from mixedlm.utils.validation import _validate_confidence_level
 
 
@@ -67,41 +68,15 @@ class _WeightedProjection:
 
 
 @dataclass
-class VarCorr:
+class VarCorr(_VarCorrBase):
     groups: dict[str, VarCorrGroup]
     residual: float
 
     def __str__(self) -> str:
-        lines = ["Random effects:"]
-        gw, tw = _varcorr_widths(self.groups)
-        lines.append(
-            f" {'Groups':<{gw}} {'Name':<{tw}} {'Variance':>10} {'Std.Dev.':>10} {'Corr':>6}"
-        )
-        for group_name, group in self.groups.items():
-            for i, term in enumerate(group.term_names):
-                grp = group_name if i == 0 else ""
-                var = group.variance[term]
-                sd = group.stddev[term]
-                row = f" {grp:<{gw}} {term:<{tw}} {var:>10.4f} {sd:>10.4f}"
-                if i > 0 and group.corr is not None:
-                    row += " " + " ".join(f"{group.corr[i, j]:>6.2f}" for j in range(i))
-                lines.append(row)
-        resid_sd = np.sqrt(self.residual)
-        lines.append(f" {'Residual':<{gw}} {'':<{tw}} {self.residual:>10.4f} {resid_sd:>10.4f}")
-        return "\n".join(lines)
+        return self._format_table(self.residual)
 
     def __repr__(self) -> str:
-        n_groups = len(self.groups)
-        return f"VarCorr({n_groups} groups, residual={self.residual:.4f})"
-
-    def as_dict(self) -> dict[str, dict[str, float]]:
-        return {name: group.variance for name, group in self.groups.items()}
-
-    def get_cov(self, group: str) -> NDArray[np.floating]:
-        return self.groups[group].cov
-
-    def get_corr(self, group: str) -> NDArray[np.floating] | None:
-        return self.groups[group].corr
+        return f"VarCorr({len(self.groups)} groups, residual={self.residual:.4f})"
 
 
 _VarCorrResult = VarCorr

@@ -32,6 +32,32 @@ def _get_pyplot() -> Any:
     return plt
 
 
+def _get_axes(ax: Axes | None, figsize: tuple[float, float]) -> Axes:
+    plt = _get_pyplot()
+    if ax is None:
+        _, ax = plt.subplots(figsize=figsize)
+    return ax
+
+
+def _plot_lowess(
+    ax: Axes,
+    x: NDArray[np.floating],
+    y: NDArray[np.floating],
+    line_kws: dict[str, Any] | None,
+) -> None:
+    try:
+        from statsmodels.nonparametric.smoothers_lowess import lowess as sm_lowess
+
+        sorted_idx = np.argsort(x)
+        smoothed = sm_lowess(y[sorted_idx], x[sorted_idx], frac=0.6)
+        line_defaults: dict[str, Any] = {"color": "red", "linewidth": 2}
+        if line_kws:
+            line_defaults.update(line_kws)
+        ax.plot(smoothed[:, 0], smoothed[:, 1], **line_defaults)
+    except ImportError:
+        pass
+
+
 def plot_resid_fitted(
     result: LmerResult | GlmerResult,
     ax: Axes | None = None,
@@ -59,10 +85,7 @@ def plot_resid_fitted(
     Axes
         The matplotlib axes with the plot.
     """
-    plt = _get_pyplot()
-
-    if ax is None:
-        _, ax = plt.subplots(figsize=(8, 6))
+    ax = _get_axes(ax, (8, 6))
 
     fitted = result.fitted(na_expand=False)
     resid = result.residuals(type="response", na_expand=False)
@@ -75,19 +98,7 @@ def plot_resid_fitted(
     ax.axhline(y=0, color="gray", linestyle="--", linewidth=1)
 
     if lowess:
-        try:
-            from statsmodels.nonparametric.smoothers_lowess import lowess as sm_lowess
-
-            sorted_idx = np.argsort(fitted)
-            smoothed = sm_lowess(resid[sorted_idx], fitted[sorted_idx], frac=0.6)
-
-            line_defaults: dict[str, Any] = {"color": "red", "linewidth": 2}
-            if line_kws:
-                line_defaults.update(line_kws)
-
-            ax.plot(smoothed[:, 0], smoothed[:, 1], **line_defaults)
-        except ImportError:
-            pass
+        _plot_lowess(ax, fitted, resid, line_kws)
 
     ax.set_xlabel("Fitted values")
     ax.set_ylabel("Residuals")
@@ -123,10 +134,7 @@ def plot_qq(
     Axes
         The matplotlib axes with the plot.
     """
-    plt = _get_pyplot()
-
-    if ax is None:
-        _, ax = plt.subplots(figsize=(8, 6))
+    ax = _get_axes(ax, (8, 6))
 
     resid = result.residuals(type="pearson" if standardize else "response", na_expand=False)
 
@@ -189,10 +197,7 @@ def plot_scale_location(
     Axes
         The matplotlib axes with the plot.
     """
-    plt = _get_pyplot()
-
-    if ax is None:
-        _, ax = plt.subplots(figsize=(8, 6))
+    ax = _get_axes(ax, (8, 6))
 
     fitted = result.fitted(na_expand=False)
     resid = result.residuals(type="pearson", na_expand=False)
@@ -205,19 +210,7 @@ def plot_scale_location(
     ax.scatter(fitted, sqrt_abs_resid, **point_defaults)
 
     if lowess:
-        try:
-            from statsmodels.nonparametric.smoothers_lowess import lowess as sm_lowess
-
-            sorted_idx = np.argsort(fitted)
-            smoothed = sm_lowess(sqrt_abs_resid[sorted_idx], fitted[sorted_idx], frac=0.6)
-
-            line_defaults: dict[str, Any] = {"color": "red", "linewidth": 2}
-            if line_kws:
-                line_defaults.update(line_kws)
-
-            ax.plot(smoothed[:, 0], smoothed[:, 1], **line_defaults)
-        except ImportError:
-            pass
+        _plot_lowess(ax, fitted, sqrt_abs_resid, line_kws)
 
     ax.set_xlabel("Fitted values")
     ax.set_ylabel(r"$\sqrt{|Standardized\ residuals|}$")
@@ -359,10 +352,7 @@ def plot_ranef(
     Axes
         The matplotlib axes with the plot.
     """
-    plt = _get_pyplot()
-
-    if ax is None:
-        _, ax = plt.subplots(figsize=(8, 10))
+    ax = _get_axes(ax, (8, 10))
 
     ranef_result = result.ranef(condVar=condVar)
 

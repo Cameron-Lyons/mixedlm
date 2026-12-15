@@ -478,14 +478,22 @@ class Emmeans:
         if n_levels < 2:
             raise ValueError("Need at least 2 levels for pairwise comparisons")
 
-        grid_labels = []
-        for i in range(n_levels):
-            parts = []
-            for spec in self._specs:
-                parts.append(str(self.result.grid.iloc[i][spec]))
-            grid_labels.append(",".join(parts))
-
         left_indices, right_indices = np.triu_indices(n_levels, k=1)
+        return self._difference_contrasts(left_indices, right_indices, adjust=adjust, level=level)
+
+    def _difference_contrasts(
+        self,
+        left_indices: NDArray[np.intp],
+        right_indices: NDArray[np.intp],
+        *,
+        adjust: str,
+        level: float,
+    ) -> ContrastResult:
+        n_levels = len(self.result.emmean)
+        grid_labels = [
+            ",".join(str(self.result.grid.iloc[i][spec]) for spec in self._specs)
+            for i in range(n_levels)
+        ]
         contrast_labels = [
             f"{grid_labels[i]} - {grid_labels[j]}"
             for i, j in zip(left_indices, right_indices, strict=True)
@@ -504,7 +512,6 @@ class Emmeans:
         se_contrast[~estimable] = np.nan
 
         t_ratio = estimates / se_contrast
-
         raw_p = 2 * stats.t.sf(np.abs(t_ratio), self._df)
         p_adjusted = _adjust_finite(raw_p, adjust, n_levels, self._df, t_ratio)
 
@@ -556,42 +563,10 @@ class Emmeans:
                 lambda means: means._trt_vs_ctrl(ctrl_idx=ctrl_idx, adjust=adjust, level=level)
             )
         n_levels = len(self.result.emmean)
-
-        grid_labels = []
-        for i in range(n_levels):
-            parts = [str(self.result.grid.iloc[i][spec]) for spec in self._specs]
-            grid_labels.append(",".join(parts))
-
         treatment_indices = np.delete(np.arange(n_levels), ctrl_idx)
-        contrast_labels = [f"{grid_labels[i]} - {grid_labels[ctrl_idx]}" for i in treatment_indices]
-        estimates, var_contrast = _contrast_moments(
-            len(treatment_indices),
-            lambda rows: self._L[treatment_indices[rows]] - self._L[ctrl_idx],
-            self._beta,
-            self._vcov,
-        )
-        if self._offset is not None:
-            estimates += self._offset[treatment_indices] - self._offset[ctrl_idx]
-        se_contrast = np.sqrt(np.maximum(var_contrast, 0))
-        estimable = self._estimable(
-            treatment_indices, np.full(len(treatment_indices), ctrl_idx, dtype=np.intp)
-        )
-        estimates[~estimable] = np.nan
-        se_contrast[~estimable] = np.nan
-        t_ratio = estimates / se_contrast
-        raw_p = 2 * stats.t.sf(np.abs(t_ratio), self._df)
-        p_adjusted = _adjust_finite(raw_p, adjust, n_levels, self._df, t_ratio)
-
-        return ContrastResult(
-            contrast=contrast_labels,
-            estimate=estimates,
-            se=se_contrast,
-            df=self._df,
-            t_ratio=t_ratio,
-            p_value=p_adjusted,
-            adjust=adjust,
-            level=level,
-            _families=((0, len(contrast_labels), n_levels),),
+        ctrl_indices = np.full(len(treatment_indices), ctrl_idx, dtype=np.intp)
+        return self._difference_contrasts(
+            treatment_indices, ctrl_indices, adjust=adjust, level=level
         )
 
     def _custom_contrast(

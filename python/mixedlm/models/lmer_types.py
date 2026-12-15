@@ -6,6 +6,8 @@ from typing import SupportsIndex
 import numpy as np
 from numpy.typing import NDArray
 
+from mixedlm.utils import _varcorr_widths
+
 
 @dataclass
 class RanefResult:
@@ -133,6 +135,44 @@ class VarCorrGroup:
     cov: NDArray[np.floating]
     corr: NDArray[np.floating] | None
     grouping_factor: str | None = None
+
+
+class _VarCorrBase:
+    groups: dict[str, VarCorrGroup]
+
+    def _format_table(self, residual: float | None = None) -> str:
+        lines = ["Random effects:"]
+        gw, tw = _varcorr_widths(self.groups)
+        lines.append(
+            f" {'Groups':<{gw}} {'Name':<{tw}} {'Variance':>10} {'Std.Dev.':>10} {'Corr':>6}"
+        )
+        for group_name, group in self.groups.items():
+            for i, term in enumerate(group.term_names):
+                grp = group_name if i == 0 else ""
+                row = (
+                    f" {grp:<{gw}} {term:<{tw}} {group.variance[term]:>10.4f} "
+                    f"{group.stddev[term]:>10.4f}"
+                )
+                if i > 0 and group.corr is not None:
+                    row += " " + " ".join(f"{group.corr[i, j]:>6.2f}" for j in range(i))
+                lines.append(row)
+        if residual is not None:
+            lines.append(
+                f" {'Residual':<{gw}} {'':<{tw}} {residual:>10.4f} {np.sqrt(residual):>10.4f}"
+            )
+        return "\n".join(lines)
+
+    def __str__(self) -> str:
+        return self._format_table()
+
+    def as_dict(self) -> dict[str, dict[str, float]]:
+        return {name: group.variance for name, group in self.groups.items()}
+
+    def get_cov(self, group: str) -> NDArray[np.floating]:
+        return self.groups[group].cov
+
+    def get_corr(self, group: str) -> NDArray[np.floating] | None:
+        return self.groups[group].corr
 
 
 @dataclass
