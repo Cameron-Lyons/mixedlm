@@ -263,6 +263,16 @@ def _in_correlated_block(structures: list[RandomEffectStructure]) -> list[bool]:
     return flags
 
 
+def _default_structure_theta(struct: RandomEffectStructure) -> list[float]:
+    q = struct.n_terms
+    cov_type = getattr(struct, "cov_type", "us")
+    if cov_type in ("cs", "ar1"):
+        return [1.0, 0.0] if q > 1 else [1.0]
+    if struct.correlated:
+        return [1.0 if i == j else 0.0 for i in range(q) for j in range(i + 1)]
+    return [1.0] * q
+
+
 def _build_theta_bounds(
     structures: list[RandomEffectStructure],
     n_theta: int,
@@ -714,9 +724,6 @@ class LMMOptimizer:
             residuals = None
 
         for struct in self.matrices.random_structures:
-            q = struct.n_terms
-            cov_type = getattr(struct, "cov_type", "us")
-
             if residuals is not None and beta_ols is not None:
                 try:
                     theta_struct = self._get_adaptive_start_for_structure(
@@ -727,16 +734,7 @@ class LMMOptimizer:
                 except Exception:
                     pass
 
-            if cov_type == "cs" or cov_type == "ar1":
-                theta_list.append(1.0)
-                if q > 1:
-                    theta_list.append(0.0)
-            elif struct.correlated:
-                for i in range(q):
-                    for j in range(i + 1):
-                        theta_list.append(1.0 if i == j else 0.0)
-            else:
-                theta_list.extend([1.0] * q)
+            theta_list.extend(_default_structure_theta(struct))
         return np.array(theta_list, dtype=np.float64)
 
     def _fit_ols(self) -> tuple[NDArray[np.floating], float]:

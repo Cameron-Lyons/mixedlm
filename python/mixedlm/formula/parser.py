@@ -1047,19 +1047,6 @@ def _substitute_response(new: Formula, old: Formula) -> Formula:
 
 
 _POSITION = re.compile(r"position (\d+)")
-_NUMBER = re.compile(r"(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
-
-
-def _intercept_literal(term: str) -> bool | None:
-    """Whether an update term ``1`` (True) or ``0`` (False) names the intercept.
-
-    Numbers compare by value, as in the formula grammar, so ``1.`` and ``0.0`` count.
-    """
-    if _NUMBER.fullmatch(term):
-        value = float(term)
-        if value in (0.0, 1.0):
-            return value == 1.0
-    return None
 
 
 def _parse_piece(
@@ -1532,24 +1519,6 @@ def _group_end(text: str, start: int) -> int:
         if depth == 0 and not quote:
             return i
     raise ValueError("Unterminated quoted identifier or parenthesis in formula")
-
-
-def _additive_term_offsets(rhs: str) -> list[int]:
-    """Where each term of :func:`_split_additive_terms` starts in ``rhs``."""
-    offsets: list[int] = []
-    start = i = 0
-    while i < len(rhs):
-        char = rhs[i]
-        if char in ("(", "`", "'", '"'):
-            i = _group_end(rhs, i)
-            continue
-        if char in "+-":
-            if rhs[start:i].strip():
-                offsets.append(start + len(rhs[start:i]) - len(rhs[start:i].lstrip()))
-            start = i + 1
-        i += 1
-    offsets.append(start + len(rhs[start:]) - len(rhs[start:].lstrip()))
-    return offsets
 
 
 def _split_additive_terms(rhs: str) -> list[tuple[str, str]]:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from numbers import Integral
 from typing import TYPE_CHECKING, ClassVar, cast
 
@@ -505,29 +505,20 @@ class NlmerResult(_ResultBase):
             refit_data = self._data.copy()
             refit_data[self._y_var] = newresp
 
-        return NlmerResult(
-            model=self.model,
-            group_var=self.group_var,
+        return replace(
+            self,
             phi=opt_result.phi,
             theta=opt_result.theta,
             sigma=opt_result.sigma,
             b=opt_result.b,
-            random_params=self.random_params,
             deviance=opt_result.deviance,
             converged=opt_result.converged,
             n_iter=opt_result.n_iter,
             pnls_converged=opt_result.pnls_converged,
             pnls_maxiter=optimizer.pnls_maxiter,
             pnls_tol=optimizer.pnls_tol,
-            x=self.x,
             y=newresp,
-            groups=self.groups,
-            group_levels=self.group_levels,
-            _weights=self._weights,
-            _offset=self._offset,
             _data=refit_data,
-            _x_var=self._x_var,
-            _y_var=self._y_var,
         )
 
     def update(

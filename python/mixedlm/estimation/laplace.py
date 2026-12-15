@@ -17,6 +17,7 @@ from mixedlm.estimation.reml import (
     _build_lambda,
     _build_theta_bounds,
     _count_theta,
+    _default_structure_theta,
 )
 from mixedlm.estimation.validation import validate_finite_real
 from mixedlm.families.base import (
@@ -538,23 +539,6 @@ def _laplace_deviance_with_status(
     prior_weights = matrices.weights
     offset = matrices.offset
 
-    if q == 0:
-        state = _pirls_state(
-            matrices,
-            family,
-            theta,
-            beta_start,
-            u_start,
-            maxiter=25 if pirls_maxiter is None else pirls_maxiter,
-            tol=pirls_tol,
-        )
-        return (
-            state.deviance,
-            state.beta,
-            state.random_effects,
-            bool(state.converged and np.isfinite(state.deviance)),
-        )
-
     state = _pirls_state(
         matrices,
         family,
@@ -564,6 +548,13 @@ def _laplace_deviance_with_status(
         maxiter=25 if pirls_maxiter is None else pirls_maxiter,
         tol=pirls_tol,
     )
+    if q == 0:
+        return (
+            state.deviance,
+            state.beta,
+            state.random_effects,
+            bool(state.converged and np.isfinite(state.deviance)),
+        )
     beta = state.beta
     spherical = state.spherical
     random_effects = state.random_effects
@@ -720,7 +711,7 @@ def _adaptive_gh_deviance_with_status(
 ) -> tuple[float, NDArray[np.floating], NDArray[np.floating], bool]:
     """Evaluate adaptive quadrature and retain the inner convergence flag."""
     _validate_quadrature(nAGQ, matrices)
-    if nAGQ <= 1:
+    if nAGQ <= 1 or matrices.n_random == 0:
         return _laplace_deviance_with_status(
             theta,
             matrices,
@@ -731,26 +722,8 @@ def _adaptive_gh_deviance_with_status(
             pirls_tol=pirls_tol,
         )
 
-    q = matrices.n_random
     prior_weights = matrices.weights
     offset = matrices.offset
-
-    if q == 0:
-        state = _pirls_state(
-            matrices,
-            family,
-            theta,
-            beta_start,
-            u_start,
-            maxiter=25 if pirls_maxiter is None else pirls_maxiter,
-            tol=pirls_tol,
-        )
-        return (
-            state.deviance,
-            state.beta,
-            state.random_effects,
-            bool(state.converged and np.isfinite(state.deviance)),
-        )
 
     first_struct = matrices.random_structures[0]
     Z = matrices.Z.tocsc()
@@ -987,20 +960,11 @@ class GLMMOptimizer:
         self._native_problem = _prepare_native_glmm(self.matrices, self.family)
 
     def get_start_theta(self) -> NDArray[np.floating]:
-        theta_list: list[float] = []
-        for struct in self.matrices.random_structures:
-            q = struct.n_terms
-            cov_type = getattr(struct, "cov_type", "us")
-            if cov_type == "cs" or cov_type == "ar1":
-                theta_list.append(1.0)
-                if q > 1:
-                    theta_list.append(0.0)
-            elif struct.correlated:
-                for i in range(q):
-                    for j in range(i + 1):
-                        theta_list.append(1.0 if i == j else 0.0)
-            else:
-                theta_list.extend([1.0] * q)
+        theta_list = [
+            val
+            for struct in self.matrices.random_structures
+            for val in _default_structure_theta(struct)
+        ]
         return np.array(theta_list, dtype=np.float64)
 
     def objective(self, theta: NDArray[np.floating]) -> float:
